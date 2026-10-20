@@ -74,3 +74,42 @@
 .animate-equalizer-6 {
   animation: equalizer-bounce 0.95s ease-in-out infinite alternate;
 }
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-33 {
+  animation: spin-slow 2.4s linear infinite;
+}
+
+.animate-vinyl-45 {
+  animation: spin-slow 1.7s linear infinite;
+}
+
+.vinyl-grooves {
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.04) 0,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.vinyl-sheen {
+  background: conic-gradient(
+    from 35deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.14) 45deg,
+    transparent 90deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.14) 225deg,
+    transparent 270deg
+  );
+}
