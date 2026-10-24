@@ -5,58 +5,72 @@ import { ShieldCheck, ArrowLeft, AlertTriangle, Users, Layers, Activity } from '
 export const AdminPage: React.FC = () => {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen bg-[#111317] text-[#E8ECEF] p-6 sm:p-12 font-sans-ui">
-      <div className="max-w-[1200px] mx-auto space-y-8">
-        <div className="flex items-center justify-between border-b border-white/10 pb-6">
+    <div className="min-h-screen bg-[#F4F3EE] text-[#0D0D0D] p-6 sm:p-12 font-sans-ui select-none">
+      <div className="max-w-[1240px] mx-auto space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#0D0D0D] pb-6">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5" />
+            <div className="w-10 h-10 bg-[#FF3700] text-[#0D0D0D] border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center font-bold">
+              <ShieldCheck className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <h1 className="font-serif-display font-bold text-2xl sm:text-3xl text-white">
+              <div className="flex items-center gap-2">
+                <span className="neo-badge bg-[#0D0D0D] text-[#F4F3EE]">ADMIN PORTAL</span>
+                <span className="text-xs font-mono font-bold text-[#FF3700]">MODERATION // HQ</span>
+              </div>
+              <h1 className="font-display font-black text-2xl sm:text-4xl text-[#0D0D0D] uppercase tracking-tight mt-0.5">
                 Sonora Admin Moderation Portal
               </h1>
-              <p className="text-xs font-mono text-white/50">Trung tâm kiểm duyệt bản quyền, hậu kiểm & vận hành hệ sinh thái</p>
             </div>
           </div>
           <button
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 text-xs font-medium text-white/80 hover:bg-white/10 transition-colors"
+            className="neo-btn-outline px-4 py-2 text-xs font-mono font-bold uppercase flex items-center gap-2 self-start sm:self-auto"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Về trang chủ nghe nhạc</span>
+            <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+            <span>Về trang nghe nhạc</span>
           </button>
         </div>
 
-        {/* Admin Cards Grid */}
+        {/* Admin Cards Grid in Neo-Brutalist Style */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <AlertTriangle className="w-8 h-8 text-amber-500" />
-            <h3 className="font-serif-display font-bold text-lg text-white">Báo cáo Vi phạm</h3>
-            <p className="text-xs text-white/60">2 đơn báo cáo cần thẩm định bản quyền âm thanh</p>
+          <div className="neo-card p-6 border-2 border-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] space-y-3 bg-white">
+            <div className="w-10 h-10 bg-white border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center text-amber-600">
+              <AlertTriangle className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <h3 className="font-display font-black text-lg text-[#0D0D0D] uppercase">Báo cáo Vi phạm</h3>
+            <p className="text-xs font-mono text-[#525049]">2 đơn báo cáo cần thẩm định bản quyền âm thanh</p>
           </div>
-          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <Users className="w-8 h-8 text-cyan-400" />
-            <h3 className="font-serif-display font-bold text-lg text-white">Người dùng & Tài khoản</h3>
-            <p className="text-xs text-white/60">Tra cứu, phân quyền Admin, khóa/mở tài khoản</p>
+
+          <div className="neo-card p-6 border-2 border-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] space-y-3 bg-white">
+            <div className="w-10 h-10 bg-white border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center text-blue-700">
+              <Users className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <h3 className="font-display font-black text-lg text-[#0D0D0D] uppercase">Người dùng & Tài khoản</h3>
+            <p className="text-xs font-mono text-[#525049]">Tra cứu, phân quyền Admin, khóa/mở tài khoản</p>
           </div>
-          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <Layers className="w-8 h-8 text-emerald-400" />
-            <h3 className="font-serif-display font-bold text-lg text-white">Quản lý Nội dung</h3>
-            <p className="text-xs text-white/60">Cấu hình Thể loại metadata, Banner trang chủ</p>
+
+          <div className="neo-card p-6 border-2 border-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] space-y-3 bg-white">
+            <div className="w-10 h-10 bg-white border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center text-emerald-700">
+              <Layers className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <h3 className="font-display font-black text-lg text-[#0D0D0D] uppercase">Quản lý Nội dung</h3>
+            <p className="text-xs font-mono text-[#525049]">Cấu hình Thể loại metadata, Banner trang chủ</p>
           </div>
-          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3">
-            <Activity className="w-8 h-8 text-purple-400" />
-            <h3 className="font-serif-display font-bold text-lg text-white">Dashboard KPI</h3>
-            <p className="text-xs text-white/60">Doanh thu gói Artist, tăng trưởng lượng stream</p>
+
+          <div className="neo-card p-6 border-2 border-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] space-y-3 bg-white">
+            <div className="w-10 h-10 bg-white border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center text-purple-700">
+              <Activity className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <h3 className="font-display font-black text-lg text-[#0D0D0D] uppercase">Dashboard KPI</h3>
+            <p className="text-xs font-mono text-[#525049]">Doanh thu gói Artist, tăng trưởng lượng stream</p>
           </div>
         </div>
 
-        <div className="p-8 rounded-3xl bg-white/5 border border-white/10 text-center space-y-3">
-          <p className="text-sm font-medium text-[#DCD5C5]">
-            Kiến trúc 2 màn hình của Phân hệ Admin Portal sẽ được hoàn thiện chi tiết sau Client Layout.
+        <div className="p-8 border-2 border-[#0D0D0D] bg-white shadow-[4px_4px_0px_#0D0D0D] text-center space-y-2">
+          <p className="font-display font-bold text-sm text-[#0D0D0D] uppercase">
+            Phân hệ Admin Portal // Trung tâm Giám sát Hậu kiểm
           </p>
-          <p className="text-xs text-white/40 font-mono">
+          <p className="text-xs font-mono text-[#525049]">
             Routes: /admin/moderation • /admin/management
           </p>
         </div>
