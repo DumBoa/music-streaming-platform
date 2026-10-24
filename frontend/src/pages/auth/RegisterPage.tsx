@@ -101,20 +101,23 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto flex flex-col items-center">
-      {/* ─── 1. Brand Logo: SONARA ────────────────────────────────────────── */}
+    <div className="w-full max-w-md mx-auto flex flex-col items-center select-none">
+      {/* ─── 1. Brand Logo: SONORA ────────────────────────────────────────── */}
       <div className="text-center">
-        <h2 className="font-serif-display font-black tracking-[0.14em] text-3xl sm:text-4xl text-[#1E1B18] uppercase">
-          SONARA
+        <h2 className="font-display font-black tracking-tight text-3xl sm:text-4xl text-[#0D0D0D] uppercase">
+          SONORA
         </h2>
+        <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] border-[#0D0D0D] text-[9.5px] mt-1 inline-block">
+          SWISS SOUND SYSTEM & ARCHIVES
+        </span>
       </div>
 
       {/* ─── 2. Title & Subtitle ───────────────────────────────────────────── */}
-      <div className="text-center mt-6 sm:mt-8 mb-6">
-        <h1 className="font-serif-display font-extrabold italic text-2xl sm:text-[30px] text-[#1E1B18] tracking-tight leading-tight">
+      <div className="text-center mt-6 mb-6">
+        <h1 className="font-display font-black text-2xl sm:text-3xl text-[#0D0D0D] uppercase tracking-tight">
           {step === 'form' ? 'Khởi tạo tài khoản' : 'Xác thực tài khoản'}
         </h1>
-        <p className="font-serif-display text-sm sm:text-base text-[#4A453E] font-medium mt-1.5">
+        <p className="font-mono text-xs text-[#525049] mt-1">
           {step === 'form'
             ? 'Tham gia Sonora để lưu trữ và thưởng thức âm thanh nguyên bản.'
             : `Nhập mã xác thực 6 số gửi về hộp thư ${email}`}
@@ -124,10 +127,10 @@ export const RegisterPage: React.FC = () => {
       {/* Feedback Message */}
       {feedback && (
         <div
-          className={`w-full mb-4 p-3 rounded-xl text-xs font-medium border text-center transition-all ${
+          className={`w-full mb-4 p-3 font-mono text-xs font-bold border-2 text-center transition-all ${
             feedback.type === 'error'
-              ? 'bg-red-50 border-red-300 text-red-800'
-              : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+              ? 'bg-red-50 border-red-600 text-red-800'
+              : 'bg-emerald-50 border-emerald-600 text-emerald-800'
           }`}
         >
           {feedback.message}
@@ -138,62 +141,62 @@ export const RegisterPage: React.FC = () => {
       {step === 'form' ? (
         <form onSubmit={handleFormSubmit} className="w-full space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="relative flex items-center border-2 border-[#1E1B18] rounded-2xl bg-white/70 hover:bg-white focus-within:bg-white focus-within:border-[#D25828] focus-within:ring-2 focus-within:ring-[#D25828]/20 transition-all px-4 py-2.5">
+            <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-2.5">
               <input
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Tên hiển thị"
-                className="w-full bg-transparent text-sm text-[#1E1B18] placeholder:text-[#655F54] focus:outline-none"
+                className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none"
                 required
               />
             </div>
 
-            <div className="relative flex items-center border-2 border-[#1E1B18] rounded-2xl bg-white/70 hover:bg-white focus-within:bg-white focus-within:border-[#D25828] focus-within:ring-2 focus-within:ring-[#D25828]/20 transition-all px-4 py-2.5">
+            <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-2.5">
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Tên đăng nhập"
-                className="w-full bg-transparent text-sm font-mono text-[#1E1B18] placeholder:text-[#655F54] focus:outline-none"
+                className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none"
                 required
               />
             </div>
           </div>
 
-          <div className="relative flex items-center border-2 border-[#1E1B18] rounded-2xl bg-white/70 hover:bg-white focus-within:bg-white focus-within:border-[#D25828] focus-within:ring-2 focus-within:ring-[#D25828]/20 transition-all px-4 py-3">
+          <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-3">
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Địa chỉ Email"
-              className="w-full bg-transparent text-sm text-[#1E1B18] placeholder:text-[#655F54] focus:outline-none"
+              className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none"
               required
             />
           </div>
 
-          <div className="relative flex items-center border-2 border-[#1E1B18] rounded-2xl bg-white/70 hover:bg-white focus-within:bg-white focus-within:border-[#D25828] focus-within:ring-2 focus-within:ring-[#D25828]/20 transition-all px-4 py-3">
+          <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-3">
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Mật khẩu bảo mật"
-              className="w-full bg-transparent text-sm text-[#1E1B18] placeholder:text-[#655F54] focus:outline-none pr-3"
+              className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none pr-3"
               required
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-[#1E1B18] hover:text-[#D25828] transition-colors p-0.5 cursor-pointer"
+              className="text-[#0D0D0D] hover:text-[#FF3700] transition-colors p-0.5 cursor-pointer"
             >
-              {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+              {showPassword ? <Eye className="w-4 h-4 stroke-[2.2]" /> : <EyeOff className="w-4 h-4 stroke-[2.2]" />}
             </button>
           </div>
 
           {/* Favorite genres selector */}
           <div className="space-y-1.5 pt-1">
-            <label className="text-xs font-mono text-[#655F54] block">
-              Thể loại bạn quan tâm:
+            <label className="text-[11px] font-mono text-[#525049] uppercase font-bold block">
+              DÒNG NHẠC BẠN QUAN TÂM:
             </label>
             <div className="flex flex-wrap gap-1.5">
               {genreOptions.map((g) => {
@@ -203,10 +206,10 @@ export const RegisterPage: React.FC = () => {
                     type="button"
                     key={g}
                     onClick={() => toggleGenre(g)}
-                    className={`px-3 py-1 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                    className={`px-3 py-1 text-xs font-mono font-bold transition-all border border-[#0D0D0D] cursor-pointer ${
                       isSelected
-                        ? 'bg-[#1E1B18] text-white font-medium'
-                        : 'bg-white/60 border border-[#DDD6C8] text-[#655F54] hover:border-[#1E1B18]'
+                        ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[1px_1px_0px_#FF3700]'
+                        : 'bg-white text-[#0D0D0D] hover:bg-[#F4F3EE]'
                     }`}
                   >
                     {isSelected ? `✓ ${g}` : g}
@@ -216,33 +219,26 @@ export const RegisterPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Two-Tone Submit Button */}
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-2xl overflow-hidden flex items-stretch border-2 border-[#1E1B18] shadow-[0_3px_0_#1E1B18] hover:shadow-[0_1px_0_#1E1B18] hover:translate-y-0.5 active:translate-y-1 active:shadow-none transition-all cursor-pointer group mt-4 disabled:opacity-60"
+            className="neo-btn w-full py-3.5 px-6 text-xs sm:text-sm uppercase font-mono tracking-widest disabled:opacity-60 cursor-pointer mt-4"
           >
-            <div className="bg-[#D25828] w-14 sm:w-16 flex items-center justify-center shrink-0 border-r-2 border-[#1E1B18] group-hover:brightness-105 transition-all">
-              {isLoading && (
-                <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-              )}
-            </div>
-            <div className="bg-[#23201D] flex-1 py-3.5 sm:py-4 px-4 text-center font-bold tracking-[0.12em] text-white uppercase text-sm sm:text-base font-sans-ui group-hover:bg-[#332E2A] transition-all flex items-center justify-center">
-              {isLoading ? 'ĐANG XỬ LÝ...' : 'TIẾP TỤC XÁC THỰC EMAIL'}
-            </div>
+            {isLoading ? 'ĐANG XỬ LÝ...' : 'TIẾP TỤC XÁC THỰC EMAIL'}
           </button>
         </form>
       ) : (
         /* ─── STEP 2: OTP Verification ─────────────────────────────────────── */
         <form onSubmit={handleOtpSubmit} className="w-full space-y-6">
-          <div className="p-6 rounded-2xl bg-white/70 border-2 border-[#1E1B18] space-y-4 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#D25828]/15 text-[#D25828] mx-auto flex items-center justify-center">
-              <Mail className="w-6 h-6" />
+          <div className="p-6 bg-white border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] space-y-4 text-center">
+            <div className="w-12 h-12 bg-[#FF3700] border-2 border-[#0D0D0D] text-[#0D0D0D] mx-auto flex items-center justify-center font-bold">
+              <Mail className="w-6 h-6 stroke-[2.5]" />
             </div>
 
             <div>
-              <p className="text-xs font-mono text-[#655F54] uppercase tracking-wider">
-                Mã OTP kích hoạt (Mã kiểm thử: 123456)
+              <p className="text-xs font-mono font-bold text-[#525049] uppercase tracking-wider">
+                MÃ OTP KÍCH HOẠT (MÃ TEST: 123456)
               </p>
               <div className="flex justify-center gap-2 sm:gap-3 mt-3">
                 {otp.map((digit, idx) => (
@@ -253,15 +249,15 @@ export const RegisterPage: React.FC = () => {
                     maxLength={1}
                     value={digit}
                     onChange={(e) => handleOtpChange(idx, e.target.value)}
-                    className="w-10 sm:w-12 h-12 sm:h-14 text-center font-mono text-xl font-bold bg-white border-2 border-[#1E1B18] focus:border-[#D25828] text-[#1E1B18] rounded-xl focus:outline-none transition-all"
+                    className="w-10 sm:w-12 h-12 sm:h-14 text-center font-mono text-xl font-bold bg-[#F4F3EE] border-2 border-[#0D0D0D] focus:border-[#FF3700] text-[#0D0D0D] focus:outline-none transition-all shadow-[2px_2px_0px_#0D0D0D]"
                   />
                 ))}
               </div>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#655F54]">
+            <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#525049]">
               <RotateCw className="w-3.5 h-3.5" />
-              <span>Gửi lại mã sau: <strong className="text-[#1E1B18]">{resendCountdown}s</strong></span>
+              <span>Gửi lại mã sau: <strong className="text-[#0D0D0D]">{resendCountdown}s</strong></span>
             </div>
           </div>
 
@@ -269,22 +265,15 @@ export const RegisterPage: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-2xl overflow-hidden flex items-stretch border-2 border-[#1E1B18] shadow-[0_3px_0_#1E1B18] hover:shadow-[0_1px_0_#1E1B18] hover:translate-y-0.5 active:translate-y-1 active:shadow-none transition-all cursor-pointer group disabled:opacity-60"
+              className="neo-btn w-full py-3.5 px-6 text-xs sm:text-sm uppercase font-mono tracking-widest disabled:opacity-60 cursor-pointer"
             >
-              <div className="bg-[#D25828] w-14 sm:w-16 flex items-center justify-center shrink-0 border-r-2 border-[#1E1B18] group-hover:brightness-105 transition-all">
-                {isLoading && (
-                  <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                )}
-              </div>
-              <div className="bg-[#23201D] flex-1 py-3.5 sm:py-4 px-4 text-center font-bold tracking-[0.12em] text-white uppercase text-sm sm:text-base font-sans-ui group-hover:bg-[#332E2A] transition-all flex items-center justify-center">
-                {isLoading ? 'ĐANG KÍCH HOẠT...' : 'KÍCH HOẠT TÀI KHOẢN'}
-              </div>
+              {isLoading ? 'ĐANG KÍCH HOẠT...' : 'KÍCH HOẠT TÀI KHOẢN'}
             </button>
 
             <button
               type="button"
               onClick={() => setStep('form')}
-              className="w-full py-2 text-xs font-mono text-[#655F54] hover:text-[#1E1B18] transition-colors cursor-pointer"
+              className="w-full py-2 text-xs font-mono text-[#525049] hover:text-[#0D0D0D] underline font-bold transition-colors cursor-pointer"
             >
               ← Thay đổi địa chỉ email hoặc thông tin
             </button>
@@ -293,18 +282,15 @@ export const RegisterPage: React.FC = () => {
       )}
 
       {/* Switch to Login */}
-      <div className="text-center pt-6 mt-6 border-t border-[#DDD6C8]/80 w-full">
-        <p className="text-xs text-[#655F54]">
-          Đã có thẻ hội viên Sonara?{' '}
-          <NavLink
-            to="/login"
-            className="font-bold text-[#1E1B18] hover:text-[#D25828] underline underline-offset-4 transition-colors"
-          >
-            Đăng nhập ngay →
-          </NavLink>
-        </p>
+      <div className="text-center pt-6 mt-6 border-t-2 border-[#0D0D0D] w-full text-xs font-mono">
+        <span className="text-[#525049]">Đã có tài khoản? </span>
+        <NavLink
+          to="/login"
+          className="font-bold text-[#0D0D0D] hover:text-[#FF3700] underline"
+        >
+          Đăng nhập ngay →
+        </NavLink>
       </div>
     </div>
   );
 };
-
