@@ -80,67 +80,105 @@ export const HomePage: React.FC = () => {
   }, [activeTab]);
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-24 space-y-16 sm:space-y-20">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-24 space-y-16 select-none">
       
-      {/* ─── 0. Editorial Header Bar ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD6C8]/80 pb-5">
-        <div>
-          <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#8C877D] block mb-1">
-            Sonora Gazette • Tuyển tập Bản ghi & Luồng phát trực tiếp
-          </span>
-          <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl text-[#1A1815] font-normal tracking-tight leading-[1.08]">
-            Lưu trữ & Dòng chảy Âm thanh
-          </h1>
-        </div>
+      {/* ─── 0. Swiss Editorial Gazette Header ───────────────────────────────── */}
+      <div className="border-b-2 border-[#0D0D0D] pb-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="neo-badge bg-[#0D0D0D] text-[#F4F3EE]">ISSUE #25.01</span>
+              <span className="text-[11px] font-mono tracking-widest uppercase text-[#525049] font-bold">
+                SONORA ARCHIVAL REPERTOIRE // SWISS INTERNATIONAL AUDIO
+              </span>
+            </div>
+            <h1 className="font-display font-black text-4xl sm:text-6xl lg:text-7xl text-[#0D0D0D] tracking-tighter uppercase leading-[0.95]">
+              Lưu trữ & Dòng chảy Âm thanh
+            </h1>
+          </div>
 
-        <div className="flex items-center gap-3 sm:gap-4 text-xs font-mono text-[#7C766C]">
-          <span>PHÁT HÀNH THU ĐÔNG 2025</span>
-          <span>•</span>
-          <span className="text-[#C25E38] font-semibold">24-BIT / 96KHZ MASTER</span>
+          {/* Technical Specs Matrix Badge */}
+          <div className="border-2 border-[#0D0D0D] bg-white p-3 shadow-[3px_3px_0px_#0D0D0D] flex flex-wrap items-center gap-4 text-xs font-mono">
+            <div>
+              <span className="text-[10px] text-[#828075] block">SPEED</span>
+              <span className="font-bold text-[#0D0D0D]">33⅓ RPM</span>
+            </div>
+            <div className="w-[1px] h-6 bg-[#0D0D0D]" />
+            <div>
+              <span className="text-[10px] text-[#828075] block">SAMPLING</span>
+              <span className="font-bold text-[#FF3700]">24-BIT / 96KHZ</span>
+            </div>
+            <div className="w-[1px] h-6 bg-[#0D0D0D]" />
+            <div>
+              <span className="text-[10px] text-[#828075] block">CURATION</span>
+              <span className="font-bold text-[#0D0D0D]">ANALOG TAPE</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ─── 1. Cover Story: Asymmetric Editorial Centerpiece ───────────────── */}
-      <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-        {/* Left Column: Story & Typography */}
+      {/* ─── 1. Cover Story: Asymmetric Modular Editorial Feature ────────────── */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white border-2 border-[#0D0D0D] p-6 sm:p-10 shadow-[5px_5px_0px_#0D0D0D]">
+        
+        {/* Left Column: Headline, Audio Story & Actions */}
         <div className="lg:col-span-7 space-y-6">
           <div className="flex items-center gap-3">
-            <span className="px-2.5 py-1 rounded bg-[#1A1815] text-[#F5F2EB] text-[10.5px] font-mono tracking-widest uppercase">
+            <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] border-[#0D0D0D] font-bold">
               BẢN THU TIÊU ĐIỂM
             </span>
-            <span className="text-xs font-mono text-[#8C877D]">
+            <span className="text-xs font-mono font-bold text-[#525049]">
               CATALOG NO. SNR-2025-01
             </span>
           </div>
 
-          <div className="space-y-3">
-            <h2 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl text-[#1A1815] font-normal leading-[1.1]">
-              Autumn Leaves <span className="italic font-light text-[#7C766C]">on Vinyl</span>
+          <div className="space-y-2">
+            <h2 className="font-display font-black text-4xl sm:text-5xl lg:text-6xl text-[#0D0D0D] uppercase tracking-tight leading-[0.98]">
+              Autumn Leaves <span className="text-[#FF3700]">on Vinyl</span>
             </h2>
-            <p className="font-serif-display italic text-xl sm:text-2xl text-[#5A554C]">
-              Tác phẩm biểu diễn bởi The Velvet Quartet tại Munich Analog Sessions
+            <p className="font-mono text-sm sm:text-base font-bold text-[#525049] uppercase tracking-wide">
+              The Velvet Quartet — Munich Analog Sessions
             </p>
           </div>
 
+          {/* Technical Specs Data Matrix */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono border-2 border-[#0D0D0D] bg-[#F4F3EE] p-3">
+            <div>
+              <span className="text-[10px] text-[#828075] block">FORMAT</span>
+              <span className="font-bold text-[#0D0D0D]">Analog 2-Track</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#828075] block">STUDIO</span>
+              <span className="font-bold text-[#0D0D0D]">Munich Tonstudio</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#828075] block">GENRE</span>
+              <span className="font-bold text-[#FF3700]">Classic Jazz</span>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#828075] block">PRESSING</span>
+              <span className="font-bold text-[#0D0D0D]">180g Virgin Vinyl</span>
+            </div>
+          </div>
+
           {/* Curatorial Quote Block */}
-          <div className="relative pl-5 border-l-2 border-[#C25E38]/60 space-y-2 py-1">
-            <Quote className="w-5 h-5 text-[#C25E38]/40 -ml-1" />
-            <p className="text-[14px] sm:text-[15px] text-[#4A453C] leading-relaxed max-w-xl">
+          <div className="border-l-4 border-[#FF3700] bg-[#FAF8F5] p-4 border border-[#0D0D0D] space-y-1.5">
+            <Quote className="w-5 h-5 text-[#FF3700]" />
+            <p className="text-xs sm:text-sm text-[#0D0D0D] font-medium leading-relaxed">
               "Khi cần kim chạm nhẹ xuống mặt đĩa than, tiếng nổ lách tách hòa quyện cùng dải âm kèn saxophone mộc mạc đưa thính giả trở về với không gian nhạc jazz nguyên bản của những năm 1970."
             </p>
-            <span className="text-[11.5px] font-mono text-[#8C877D] block">
+            <span className="text-[11px] font-mono font-bold text-[#525049] block pt-1">
               — Biên tập viên âm nhạc Sonora Archives
             </span>
           </div>
 
           {/* Action Row */}
-          <div className="pt-2 flex flex-wrap items-center gap-4">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               onClick={() => {
                 if (currentSong?.id === featuredSong.id) togglePlay();
                 else playSong(featuredSong, MOCK_SONGS);
               }}
-              className="px-7 py-3 rounded-full bg-[#1A1815] text-[#F5F2EB] font-sans-ui text-sm font-semibold hover:bg-[#322F2A] hover:scale-102 active:scale-98 transition-all shadow-md flex items-center gap-2.5"
+              className="neo-btn px-6 py-3 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2"
             >
               {isFeaturedPlaying ? (
                 <>
@@ -157,8 +195,8 @@ export const HomePage: React.FC = () => {
 
             <button
               onClick={() => toggleLikeSong(featuredSong.id)}
-              className={`p-3 rounded-full border border-[#DDD6C8] hover:border-[#1A1815] transition-colors ${
-                likedSongIds.includes(featuredSong.id) ? 'text-[#C25E38] bg-[#C25E38]/10 border-[#C25E38]' : 'text-[#7C766C]'
+              className={`p-3 border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] transition-all ${
+                likedSongIds.includes(featuredSong.id) ? 'bg-[#FF3700] text-[#0D0D0D]' : 'bg-white text-[#0D0D0D] hover:bg-[#F4F3EE]'
               }`}
               title="Lưu vào bộ sưu tập cá nhân"
             >
@@ -167,10 +205,10 @@ export const HomePage: React.FC = () => {
 
             <NavLink
               to="/album/201"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1A1815] hover:text-[#C25E38] transition-colors border-b border-[#1A1815] hover:border-[#C25E38] pb-0.5"
+              className="neo-btn-outline px-5 py-3 text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5"
             >
-              <span>Xem chi tiết Album</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span>Xem Album</span>
+              <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
             </NavLink>
           </div>
         </div>
@@ -186,12 +224,12 @@ export const HomePage: React.FC = () => {
           >
             {/* Real Vinyl sliding out with sheen and grooves */}
             <div
-              className={`w-56 sm:w-64 lg:w-72 h-56 sm:h-64 lg:h-72 rounded-full bg-[#11100E] border-4 border-[#25221E] shadow-2xl absolute -top-4 -right-8 sm:-right-14 z-0 vinyl-grooves transition-transform duration-700 group-hover:translate-x-6 ${
+              className={`w-52 sm:w-64 lg:w-72 h-52 sm:h-64 lg:h-72 rounded-full bg-[#11100E] border-4 border-[#25221E] shadow-2xl absolute -top-4 -right-8 sm:-right-12 z-0 vinyl-grooves transition-transform duration-500 group-hover:translate-x-6 ${
                 isFeaturedPlaying ? 'animate-vinyl-33' : ''
               }`}
             >
               <div className="absolute inset-0 vinyl-sheen rounded-full pointer-events-none" />
-              <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border border-white/20 overflow-hidden shadow-inner">
+              <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-2 border-[#FF3700] overflow-hidden bg-[#FF3700] shadow-inner">
                 <img
                   src={featuredSong.coverUrl}
                   alt="vinyl center label"
@@ -200,65 +238,70 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Album Cardboard Sleeve */}
-            <div className="w-56 sm:w-64 lg:w-72 h-56 sm:h-64 lg:h-72 rounded-2xl overflow-hidden shadow-[0_20px_40px_rgba(26,24,21,0.18)] border border-[#DDD6C8] relative z-10 bg-[#1D1B18]">
+            {/* Album Cardboard Sleeve in Neo-Brutalist Frame */}
+            <div className="w-52 sm:w-64 lg:w-72 h-52 sm:h-64 lg:h-72 border-2 border-[#0D0D0D] shadow-[6px_6px_0px_#0D0D0D] relative z-10 bg-[#0D0D0D] overflow-hidden">
               <img
                 src={featuredSong.coverUrl}
                 alt={featuredSong.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-5">
-                <div>
-                  <span className="text-[10px] font-mono tracking-widest uppercase text-white/70 block">
-                    ORIGINAL MASTER RECORDING
-                  </span>
-                  <span className="font-serif-display italic text-white text-sm">
-                    The Velvet Quartet (1974 / 2025 Remaster)
-                  </span>
-                </div>
+              <div className="absolute inset-x-0 bottom-0 bg-[#0D0D0D] border-t-2 border-[#0D0D0D] p-3 text-white">
+                <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] border-white text-[8.5px]">
+                  ORIGINAL MASTER TAPE
+                </span>
+                <span className="font-mono text-xs text-white block mt-1 truncate">
+                  The Velvet Quartet (1974 Remaster)
+                </span>
               </div>
             </div>
           </div>
         </div>
+
       </section>
 
-      {/* ─── 2. Continuous Stream: Typographic Minimalist Tracklist ─────────── */}
-      <section className="space-y-6 pt-4">
+      {/* ─── 2. Continuous Stream: Swiss Typographic Tracklist Table ─────────── */}
+      <section className="space-y-4">
         {/* Stream Navigation Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DDD6C8]/80 pb-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#0D0D0D] pb-3">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             {[
-              { key: 'all', label: 'Tất cả dòng nhạc' },
-              { key: 'today', label: 'Phát hành hôm nay' },
-              { key: 'weekly-top', label: 'Top 10 tuần này' },
-              { key: 'jamendo', label: 'Jamendo CC Vault' },
-              { key: 'jazz', label: 'Jazz & Đĩa than' },
-              { key: 'indie', label: 'Indie Folk & Acoustic' }
+              { key: 'all', label: 'TẤT CẢ DÒNG NHẠC' },
+              { key: 'today', label: 'HÔM NAY' },
+              { key: 'weekly-top', label: 'TOP TUẦN' },
+              { key: 'jamendo', label: 'JAMENDO CC VAULT' },
+              { key: 'jazz', label: 'JAZZ & ĐĨA THAN' },
+              { key: 'indie', label: 'INDIE FOLK' }
             ].map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key as StreamTab)}
-                className={`px-3.5 py-1.5 text-[13px] transition-all relative ${
+                className={`px-3 py-1.5 text-xs font-mono font-bold tracking-wider transition-all duration-140 border-2 border-[#0D0D0D] whitespace-nowrap active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${
                   activeTab === tab.key
-                    ? 'font-serif-display italic text-lg font-bold text-[#1A1815]'
-                    : 'font-sans-ui text-[#7C766C] hover:text-[#1A1815]'
+                    ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[2px_2px_0px_#FF3700]'
+                    : 'bg-white text-[#0D0D0D] shadow-[1px_1px_0px_#0D0D0D] hover:bg-[#F4F3EE] hover:border-[#FF3700]'
                 }`}
               >
                 {tab.label}
-                {activeTab === tab.key && (
-                  <span className="absolute bottom-[-13px] left-0 right-0 h-[2px] bg-[#1A1815]" />
-                )}
               </button>
             ))}
           </div>
 
-          <span className="text-xs font-mono text-[#8C877D] self-end sm:self-auto">
-            {streamTracks.length} bản ghi âm tuyển chọn
+          <span className="text-xs font-mono font-bold text-[#525049] self-end sm:self-auto">
+            [ {streamTracks.length} BẢN THU TUYỂN CHỌN ]
           </span>
         </div>
 
-        {/* Minimalist Border-Free Track Rows (như mục lục tạp chí âm nhạc) */}
-        <div className="divide-y divide-[#DDD6C8]/50">
+        {/* Table Header Row (Swiss tabular grid) */}
+        <div className="hidden md:grid grid-cols-12 gap-4 px-4 py-2 bg-[#0D0D0D] text-[#F4F3EE] font-mono text-[10.5px] font-bold uppercase tracking-wider border-2 border-[#0D0D0D]">
+          <span className="col-span-1 text-center">NO.</span>
+          <span className="col-span-5">TIÊU ĐỀ & ALBUM</span>
+          <span className="col-span-2">THỂ LOẠI</span>
+          <span className="col-span-2 text-right">LƯỢT PHÁT</span>
+          <span className="col-span-2 text-right">THỜI LƯỢNG / THAO TÁC</span>
+        </div>
+
+        {/* Track Rows in Neo-Brutalist Grid */}
+        <div className="border-2 border-[#0D0D0D] bg-white divide-y-2 divide-[#0D0D0D]">
           {streamTracks.map((song, index) => {
             const isThisPlaying = isPlaying && currentSong?.id === song.id;
             const isLiked = likedSongIds.includes(song.id);
@@ -268,24 +311,36 @@ export const HomePage: React.FC = () => {
               <div
                 key={song.id}
                 onClick={() => playSong(song, streamTracks)}
-                className={`group py-4 px-2 sm:px-4 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
-                  currentSong?.id === song.id ? 'bg-[#EFEAE0]/80' : 'hover:bg-[#FAF7F0]'
+                className={`neo-track-row group py-3.5 px-3 sm:px-4 flex items-center justify-between gap-4 cursor-pointer select-none ${
+                  currentSong?.id === song.id
+                    ? 'bg-[#FFF2EE] border-l-4 border-l-[#FF3700]'
+                    : 'border-l-4 border-l-transparent hover:bg-[#FAF8F2] hover:border-l-[#0D0D0D]'
                 }`}
               >
-                {/* Left: Index + Artwork + Title + Artist */}
-                <div className="flex items-center gap-4 sm:gap-6 min-w-0 flex-1">
-                  {/* Subtle Rank / Index */}
-                  <div className="w-6 text-center font-serif-display text-base text-[#8C877D] group-hover:text-[#1A1815] flex-shrink-0">
-                    <span className="group-hover:hidden">{index < 9 ? `0${index + 1}` : index + 1}</span>
-                    <Play className="w-3.5 h-3.5 fill-current hidden group-hover:inline-block translate-x-0.5" />
+                {/* Left: Index + Equalizer + Artwork + Title + Artist */}
+                <div className="flex items-center gap-3 sm:gap-5 min-w-0 flex-1">
+                  {/* Rank / Playing Equalizer Indicator */}
+                  <div className="w-6 text-center font-mono text-xs font-bold text-[#525049] group-hover:text-[#0D0D0D] flex-shrink-0 flex items-center justify-center">
+                    {isThisPlaying ? (
+                      <div className="flex items-end justify-center gap-0.5 h-3.5" title="Đang phát">
+                        <span className="w-1 bg-[#FF3700] animate-equalizer-1 h-3" />
+                        <span className="w-1 bg-[#FF3700] animate-equalizer-2 h-2" />
+                        <span className="w-1 bg-[#FF3700] animate-equalizer-3 h-3.5" />
+                      </div>
+                    ) : (
+                      <>
+                        <span className="group-hover:hidden transition-opacity duration-120">{index < 9 ? `0${index + 1}` : index + 1}</span>
+                        <Play className="w-3.5 h-3.5 fill-current hidden group-hover:inline-block text-[#FF3700] transition-transform duration-120 group-hover:scale-110" />
+                      </>
+                    )}
                   </div>
 
                   {/* Thumbnail Cover */}
-                  <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#DDD6C8] flex-shrink-0 relative shadow-2xs">
-                    <img src={song.coverUrl} alt={song.title} className="w-full h-full object-cover" />
+                  <div className="w-10 h-10 border border-[#0D0D0D] flex-shrink-0 relative overflow-hidden bg-[#0D0D0D]">
+                    <img src={song.coverUrl} alt={song.title} className="w-full h-full object-cover neo-img-zoom" />
                     {isThisPlaying && (
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                        <Disc className="w-5 h-5 text-white animate-spin-slow" />
+                      <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                        <Disc className="w-4 h-4 text-[#FF3700] animate-spin-slow" />
                       </div>
                     )}
                   </div>
@@ -294,48 +349,48 @@ export const HomePage: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p
-                        className={`font-serif-display text-lg sm:text-xl truncate transition-colors ${
+                        className={`font-display font-bold text-sm sm:text-base truncate transition-colors duration-140 ${
                           currentSong?.id === song.id
-                            ? 'text-[#C25E38] font-bold italic'
-                            : 'text-[#1A1815] group-hover:text-[#C25E38]'
+                            ? 'text-[#FF3700]'
+                            : 'text-[#0D0D0D] group-hover:text-[#FF3700]'
                         }`}
                       >
                         {song.title}
                       </p>
                       {song.isNew && (
-                        <span className="px-1.5 py-0.2 rounded bg-[#C25E38]/15 text-[#C25E38] text-[9.5px] font-mono uppercase font-bold tracking-wider">
+                        <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] text-[9px] py-0 px-1 border-[#0D0D0D]">
                           MỚI
                         </span>
                       )}
                       {song.isJamendoCc && (
-                        <span className="hidden sm:inline-block px-1.5 py-0.2 rounded bg-emerald-700/10 text-emerald-800 text-[9.5px] font-mono tracking-wider">
-                          JAMENDO CC
+                        <span className="hidden sm:inline-block neo-badge bg-emerald-100 text-emerald-900 text-[9px] py-0 px-1 border-emerald-900">
+                          CC-BY
                         </span>
                       )}
                     </div>
-                    <p className="text-[12.5px] text-[#655F54] truncate mt-0.5">
-                      {song.artist} <span className="text-[#8C877D]">•</span> <span className="italic font-serif-display text-xs">{song.album}</span>
+                    <p className="text-xs font-mono text-[#525049] truncate mt-0.5">
+                      {song.artist} <span className="text-[#828075]">•</span> <span className="text-[#0D0D0D] font-semibold">{song.album}</span>
                     </p>
                   </div>
                 </div>
 
                 {/* Center: Genre & Weekly Plays (Desktop) */}
-                <div className="hidden md:flex items-center gap-6 text-xs font-mono text-[#8C877D] flex-shrink-0">
-                  <span className="w-32 truncate">{song.genre}</span>
-                  <span className="w-24 text-right">
-                    {song.weeklyPlays ? `${(song.weeklyPlays / 1000).toFixed(1)}k tuần` : `${(song.plays / 1000).toFixed(0)}k plays`}
+                <div className="hidden md:flex items-center gap-8 text-xs font-mono flex-shrink-0">
+                  <span className="w-28 truncate font-bold text-[#0D0D0D]">{song.genre}</span>
+                  <span className="w-24 text-right text-[#525049]">
+                    {song.weeklyPlays ? `${(song.weeklyPlays / 1000).toFixed(1)}k tuần` : `${(song.plays / 1000).toFixed(0)}k stream`}
                   </span>
                 </div>
 
-                {/* Right: Actions & Duration */}
+                {/* Right: Actions & Duration with tactile feedback */}
                 <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleLikeSong(song.id);
                     }}
-                    className={`p-1.5 rounded-full hover:bg-[#EAE5DA] transition-colors ${
-                      isLiked ? 'text-[#C25E38]' : 'text-[#8C877D] hover:text-[#1A1815]'
+                    className={`p-1.5 border border-[#0D0D0D] transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 shadow-[1px_1px_0px_#0D0D0D] ${
+                      isLiked ? 'bg-[#FF3700] text-[#0D0D0D]' : 'bg-white text-[#0D0D0D] hover:bg-[#F4F3EE] hover:border-[#FF3700]'
                     }`}
                     title="Yêu thích"
                   >
@@ -344,17 +399,17 @@ export const HomePage: React.FC = () => {
 
                   <button
                     onClick={(e) => handleAddQueueWithFeedback(song, e)}
-                    className="p-1.5 rounded-full hover:bg-[#EAE5DA] text-[#8C877D] hover:text-[#1A1815] transition-colors"
-                    title="Thêm vào danh sách chờ"
+                    className="p-1.5 border border-[#0D0D0D] bg-white text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-white transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 shadow-[1px_1px_0px_#0D0D0D]"
+                    title="Thêm vào hàng đợi"
                   >
                     {isJustAdded ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <Check className="w-3.5 h-3.5 text-emerald-700 stroke-[3]" />
                     ) : (
                       <ListPlus className="w-3.5 h-3.5" />
                     )}
                   </button>
 
-                  <span className="w-10 text-right font-mono text-xs text-[#8C877D]">
+                  <span className="w-12 text-right font-mono text-xs font-bold text-[#0D0D0D]">
                     {formatTime(song.duration)}
                   </span>
                 </div>
@@ -364,47 +419,47 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ─── 3. Album Showcase Gallery (Border-free Catalog) ─────────────────── */}
-      <section className="space-y-6 pt-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#DDD6C8]/80 pb-3">
+      {/* ─── 3. Album Showcase Gallery (Swiss Poster Grid) ──────────────────── */}
+      <section className="space-y-6 pt-4 animate-reveal">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-[#0D0D0D] pb-3">
           <div>
-            <span className="text-[11px] font-mono tracking-widest uppercase text-[#8C877D]">
+            <span className="text-[11px] font-mono tracking-widest uppercase text-[#525049] font-bold">
               BỘ SƯU TẬP ĐĨA THAN & ALBUM TUYỂN CHỌN
             </span>
-            <h3 className="font-serif-display text-3xl sm:text-4xl text-[#1A1815] font-normal mt-0.5">
+            <h3 className="font-display font-black text-3xl sm:text-4xl text-[#0D0D0D] uppercase mt-0.5">
               Những ấn phẩm phát hành tiêu biểu
             </h3>
           </div>
 
           <NavLink
             to="/search"
-            className="text-xs font-mono text-[#1A1815] hover:text-[#C25E38] inline-flex items-center gap-1 border-b border-[#1A1815] pb-0.5"
+            className="neo-btn-outline px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider flex items-center gap-1 active:translate-x-0.5 active:translate-y-0.5"
           >
             <span>Duyệt toàn bộ kho đĩa</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
           </NavLink>
         </div>
 
-        {/* Gallery Grid (No enclosing boxes, images breathe naturally) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 sm:gap-8">
+        {/* Gallery Grid with Neo-Brutalist Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
           {MOCK_ALBUMS.map((album) => (
             <div
               key={album.id}
-              className="group space-y-3 cursor-pointer"
+              className="neo-card p-3 border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] group cursor-pointer flex flex-col justify-between"
               onClick={() => {
                 const song = MOCK_SONGS.find((s) => s.albumId === album.id) || MOCK_SONGS[0];
                 playSong(song, MOCK_SONGS);
               }}
             >
-              {/* Artwork with subtle shadow and vinyl peak on hover */}
-              <div className="aspect-square w-full rounded-xl overflow-hidden border border-[#DDD6C8] shadow-sm relative group-hover:shadow-md transition-all">
+              {/* Square Artwork with inner border & smooth play button reveal */}
+              <div className="aspect-square w-full border border-[#0D0D0D] overflow-hidden relative mb-2.5 bg-[#0D0D0D]">
                 <img
                   src={album.coverUrl}
                   alt={album.title}
-                  className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500"
+                  className="w-full h-full object-cover neo-img-zoom"
                 />
                 <button
-                  className="absolute bottom-2.5 right-2.5 w-10 h-10 rounded-full bg-[#1A1815] text-[#F5F2EB] flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all hover:scale-105"
+                  className="absolute bottom-2 right-2 w-9 h-9 bg-[#FF3700] text-[#0D0D0D] border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-180 ease-out active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                   title="Phát album"
                 >
                   <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -413,16 +468,16 @@ export const HomePage: React.FC = () => {
 
               {/* Typography */}
               <div className="space-y-1">
-                <span className="text-[10px] font-mono tracking-wider uppercase text-[#C25E38] font-bold block">
-                  {album.genre} • {album.releaseYear}
+                <span className="neo-badge bg-[#F4F3EE] text-[#0D0D0D] border-[#0D0D0D] text-[8.5px] py-0 px-1">
+                  {album.genre} // {album.releaseYear}
                 </span>
                 <NavLink
                   to={`/album/${album.id}`}
-                  className="font-serif-display font-medium text-base sm:text-lg text-[#1A1815] group-hover:text-[#C25E38] transition-colors block truncate leading-snug"
+                  className="font-display font-bold text-xs sm:text-sm text-[#0D0D0D] group-hover:text-[#FF3700] transition-colors block truncate leading-tight mt-1"
                 >
                   {album.title}
                 </NavLink>
-                <p className="text-xs text-[#7C766C] truncate">
+                <p className="text-[11px] font-mono text-[#525049] truncate">
                   {album.artist}
                 </p>
               </div>
@@ -432,17 +487,17 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ─── 4. Jamendo Creative Commons Vault Spotlight ─────────────────────── */}
-      <section className="pt-4 border-t border-[#DDD6C8]/80 space-y-6">
+      <section className="border-2 border-[#0D0D0D] bg-[#0D0D0D] text-[#F4F3EE] p-6 sm:p-8 shadow-[5px_5px_0px_#FF3700] space-y-6 animate-reveal">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1 max-w-xl">
-            <div className="flex items-center gap-2 text-xs font-mono text-emerald-800 uppercase tracking-wider font-semibold">
-              <Globe2 className="w-4 h-4 text-emerald-700" />
+          <div className="space-y-1.5 max-w-xl">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#FF3700] uppercase tracking-wider font-bold">
+              <Globe2 className="w-4 h-4 stroke-[2.5]" />
               <span>Mạng lưới Jamendo Open API & Tác giả Độc lập</span>
             </div>
-            <h3 className="font-serif-display text-3xl sm:text-4xl text-[#1A1815] font-normal">
+            <h3 className="font-display font-black text-2xl sm:text-4xl text-white uppercase tracking-tight">
               Kho nhạc Mở & Bản quyền Tự do
             </h3>
-            <p className="text-xs sm:text-sm text-[#655F54] leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/70 leading-relaxed font-sans-ui">
               Tất cả các bản thu trong mục này được phát hành dưới giấy phép Creative Commons tự do chia sẻ từ các nhà sản xuất độc lập khắp năm châu.
             </p>
           </div>
@@ -452,33 +507,33 @@ export const HomePage: React.FC = () => {
               const jamendoTracks = MOCK_SONGS.filter((s) => s.isJamendoCc);
               playSong(jamendoTracks[0], jamendoTracks);
             }}
-            className="px-6 py-2.5 rounded-full border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-[#F5F2EB] text-xs font-semibold font-sans-ui transition-all flex items-center gap-2 self-start sm:self-auto"
+            className="px-5 py-2.5 bg-[#FF3700] text-[#0D0D0D] border-2 border-white shadow-[2px_2px_0px_white] hover:bg-white text-xs font-mono font-bold uppercase transition-all duration-140 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center gap-2 self-start sm:self-auto"
           >
-            <Play className="w-3.5 h-3.5 fill-current ml-0.2" />
-            <span>Phát toàn bộ tuyển tập Jamendo</span>
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>Phát tuyển tập Jamendo</span>
           </button>
         </div>
 
-        {/* Horizontal Jamendo Stream Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Horizontal Jamendo Stream Cards in Neo-Brutalist Layout */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {MOCK_SONGS.filter((s) => s.isJamendoCc).map((song) => (
             <div
               key={song.id}
               onClick={() => playSong(song, MOCK_SONGS)}
-              className="group space-y-2.5 cursor-pointer pb-2 border-b border-[#DDD6C8]/40 hover:border-[#1A1815] transition-colors"
+              className="group p-3 bg-white/5 border border-white/20 hover:border-white hover:bg-white/10 transition-all duration-140 active:scale-[0.99] cursor-pointer space-y-2.5"
             >
-              <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#DDD6C8] relative">
-                <img src={song.coverUrl} alt={song.title} className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-300" />
-                <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/60 text-[9px] font-mono text-white/90">
+              <div className="aspect-[4/3] border border-white/20 overflow-hidden relative bg-black">
+                <img src={song.coverUrl} alt={song.title} className="w-full h-full object-cover neo-img-zoom" />
+                <span className="absolute top-2 left-2 neo-badge bg-black text-white border-white text-[9px]">
                   CC-BY 4.0
                 </span>
               </div>
               <div>
-                <h4 className="font-serif-display font-medium text-base text-[#1A1815] group-hover:text-[#C25E38] truncate transition-colors">
+                <h4 className="font-display font-bold text-sm text-white group-hover:text-[#FF3700] truncate transition-colors duration-140">
                   {song.title}
                 </h4>
-                <p className="text-xs text-[#7C766C] truncate mt-0.5">
-                  {song.artist} • <span className="font-mono text-[11px]">{formatTime(song.duration)}</span>
+                <p className="text-xs font-mono text-white/60 truncate mt-0.5">
+                  {song.artist} • <span>{formatTime(song.duration)}</span>
                 </p>
               </div>
             </div>
@@ -487,48 +542,48 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* ─── 5. Featured Artists Profile Strip ───────────────────────────────── */}
-      <section className="pt-4 border-t border-[#DDD6C8]/80 space-y-6">
+      <section className="space-y-6 pt-4 border-t-2 border-[#0D0D0D] animate-reveal">
         <div className="flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-mono tracking-widest uppercase text-[#8C877D]">
+            <span className="text-[11px] font-mono tracking-widest uppercase text-[#525049] font-bold">
               NGHỆ SĨ TIÊU BIỂU TRÊN NỀN TẢNG
             </span>
-            <h3 className="font-serif-display text-3xl sm:text-4xl text-[#1A1815] font-normal mt-0.5">
+            <h3 className="font-display font-black text-3xl sm:text-4xl text-[#0D0D0D] uppercase mt-0.5">
               Gặp gỡ những người sáng tác
             </h3>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
           {MOCK_ARTISTS.map((artist) => {
             const isFollowed = followedArtistIds.includes(artist.id);
 
             return (
-              <div key={artist.id} className="space-y-3 text-center group cursor-pointer">
+              <div key={artist.id} className="neo-card p-4 border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] space-y-3 text-center group cursor-pointer flex flex-col justify-between">
                 <NavLink to={`/artist/${artist.id}`} className="block">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden mx-auto border border-[#DDD6C8] group-hover:border-[#1A1815] transition-all shadow-xs relative">
-                    <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto border-2 border-[#0D0D0D] overflow-hidden relative shadow-[2px_2px_0px_#0D0D0D] group-hover:shadow-[3px_3px_0px_#FF3700] transition-all duration-140 bg-[#0D0D0D]">
+                    <img src={artist.avatarUrl} alt={artist.name} className="w-full h-full object-cover neo-img-zoom" />
                   </div>
                 </NavLink>
 
                 <div>
                   <NavLink
                     to={`/artist/${artist.id}`}
-                    className="font-serif-display font-bold text-base text-[#1A1815] group-hover:text-[#C25E38] block truncate"
+                    className="font-display font-bold text-sm text-[#0D0D0D] group-hover:text-[#FF3700] block truncate transition-colors duration-140"
                   >
                     {artist.name}
                   </NavLink>
-                  <p className="text-[11px] font-mono text-[#8C877D] mt-0.5">
+                  <p className="text-[11px] font-mono text-[#525049] mt-0.5">
                     {(artist.monthlyListeners / 1000).toFixed(0)}k monthly
                   </p>
                 </div>
 
                 <button
                   onClick={(e) => toggleFollowArtist(artist.id, e)}
-                  className={`px-3 py-1 rounded-full text-xs font-mono transition-all ${
+                  className={`w-full py-1 text-xs font-mono font-bold uppercase transition-all duration-120 border border-[#0D0D0D] active:translate-x-0.5 active:translate-y-0.5 ${
                     isFollowed
-                      ? 'bg-[#1A1815] text-[#F5F2EB]'
-                      : 'border border-[#DDD6C8] hover:border-[#1A1815] text-[#1A1815]'
+                      ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[1px_1px_0px_#FF3700]'
+                      : 'bg-white hover:bg-[#0D0D0D] hover:text-[#F4F3EE] text-[#0D0D0D] shadow-[1px_1px_0px_#0D0D0D]'
                   }`}
                 >
                   {isFollowed ? 'Đang theo dõi ✓' : '+ Theo dõi'}
