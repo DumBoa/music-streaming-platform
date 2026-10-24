@@ -1,78 +1,317 @@
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  body {
-    background-color: #F5F2EB;
-    color: #1A1815;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  :root {
+    --canvas: #F4F3EE;
+    --canvas-card: #FFFFFF;
+    --canvas-subtle: #EBE9E1;
+    --ink: #0D0D0D;
+    --ink-muted: #525049;
+    --ink-subtle: #828075;
+    --border-ink: #0D0D0D;
+    --border-hairline: #D5D3C8;
+    --accent-vermilion: #FF3700;
+    --accent-cobalt: #0048FF;
+    --accent-citron: #D4F73C;
+
+    --background: oklch(0.97 0.005 90);
+    --foreground: oklch(0.12 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.12 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.12 0 0);
+    --primary: oklch(0.12 0 0);
+    --primary-foreground: oklch(0.98 0 0);
+    --secondary: oklch(0.93 0 0);
+    --secondary-foreground: oklch(0.12 0 0);
+    --muted: oklch(0.94 0 0);
+    --muted-foreground: oklch(0.45 0 0);
+    --accent: oklch(0.94 0 0);
+    --accent-foreground: oklch(0.12 0 0);
+    --destructive: oklch(0.55 0.22 25);
+    --border: oklch(0.12 0 0);
+    --input: oklch(0.12 0 0);
+    --ring: oklch(0.12 0 0);
+    --radius: 0px;
+
+    /* Swiss Motion Timing Tokens */
+    --motion-fast: 140ms;
+    --motion-normal: 180ms;
+    --motion-panel: 240ms;
+    --ease-mechanical: cubic-bezier(0.2, 0, 0, 1);
+    --ease-panel: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --radius: 0.625rem;
+  body {
+    background-color: #F4F3EE;
+    color: #0D0D0D;
+    font-family: 'Inter', 'Geist Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   * {
-    @apply border-border;
+    border-color: #0D0D0D;
   }
 }
 
+/* Swiss / Neo-Brutalist Typography Families */
+.font-display {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+/* Map font-serif-display directly to Space Grotesk to guarantee strict Swiss Grotesque styling across all existing views */
 .font-serif-display {
-  font-family: 'Playfair Display', 'Newsreader', Georgia, serif;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.03em;
 }
 
 .font-sans-ui {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'Inter', 'Geist Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-@keyframes equalizer-bounce {
-  0%, 100% {
-    height: 6px;
+.font-mono {
+  font-family: 'Space Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Neo-Brutalist & Swiss Visual System Tokens */
+.neo-border {
+  border: 1.5px solid #0D0D0D;
+}
+
+.neo-border-2 {
+  border: 2px solid #0D0D0D;
+}
+
+.neo-shadow {
+  box-shadow: 3px 3px 0px #0D0D0D;
+}
+
+.neo-shadow-sm {
+  box-shadow: 2px 2px 0px #0D0D0D;
+}
+
+.neo-shadow-lg {
+  box-shadow: 5px 5px 0px #0D0D0D;
+}
+
+.neo-shadow-orange {
+  box-shadow: 3px 3px 0px #FF3700;
+}
+
+/* ─── Micro-Interactions & Tactile Pressed States (120–180ms) ────────── */
+.neo-card {
+  background-color: #FFFFFF;
+  border: 2px solid #0D0D0D;
+  box-shadow: 3px 3px 0px #0D0D0D;
+  transition: transform var(--motion-fast) var(--ease-mechanical), box-shadow var(--motion-fast) var(--ease-mechanical);
+}
+
+.neo-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #0D0D0D;
+}
+
+.neo-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #0D0D0D;
+}
+
+.neo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  background-color: #0D0D0D;
+  color: #F4F3EE;
+  border: 2px solid #0D0D0D;
+  box-shadow: 2px 2px 0px #FF3700;
+  transition: transform var(--motion-fast) var(--ease-mechanical), box-shadow var(--motion-fast) var(--ease-mechanical), background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  user-select: none;
+}
+
+.neo-btn:hover {
+  background-color: #FF3700;
+  color: #0D0D0D;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #0D0D0D;
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #0D0D0D;
+}
+
+.neo-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  background-color: #FFFFFF;
+  color: #0D0D0D;
+  border: 2px solid #0D0D0D;
+  box-shadow: 2px 2px 0px #0D0D0D;
+  transition: transform var(--motion-fast) var(--ease-mechanical), box-shadow var(--motion-fast) var(--ease-mechanical), background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  user-select: none;
+}
+
+.neo-btn-outline:hover {
+  background-color: #0D0D0D;
+  color: #F4F3EE;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #FF3700;
+}
+
+.neo-btn-outline:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #0D0D0D;
+}
+
+/* Mechanical icon button press */
+.neo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #0D0D0D;
+  background-color: #FFFFFF;
+  color: #0D0D0D;
+  box-shadow: 2px 2px 0px #0D0D0D;
+  transition: transform var(--motion-fast) var(--ease-mechanical), box-shadow var(--motion-fast) var(--ease-mechanical), background-color var(--motion-fast) ease;
+}
+
+.neo-icon-btn:hover {
+  background-color: #FF3700;
+  color: #0D0D0D;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #0D0D0D;
+}
+
+.neo-icon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #0D0D0D;
+}
+
+.neo-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border: 1px solid #0D0D0D;
+  background-color: #FFFFFF;
+  color: #0D0D0D;
+  user-select: none;
+}
+
+/* Track row hover & active micro-transitions */
+.neo-track-row {
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, padding-left var(--motion-fast) var(--ease-mechanical);
+}
+
+.neo-track-row:hover {
+  background-color: #FAF8F2;
+}
+
+/* Artwork image zoom micro-interaction */
+.neo-img-zoom {
+  transition: transform var(--motion-normal) var(--ease-panel);
+}
+
+.group:hover .neo-img-zoom {
+  transform: scale(1.03);
+}
+
+/* ─── Skeleton Loading (Swiss Neo-Brutalist) ────────────────────────── */
+@keyframes swiss-skeleton {
+  0% {
+    background-color: #EBE9E1;
   }
   50% {
-    height: 28px;
+    background-color: #DDDBCF;
+  }
+  100% {
+    background-color: #EBE9E1;
+  }
+}
+
+.neo-skeleton {
+  animation: swiss-skeleton 1.4s ease-in-out infinite;
+  border: 1px solid #0D0D0D;
+}
+
+/* ─── Panel Slide & Fade Animations (180–240ms) ──────────────────────── */
+@keyframes neo-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: neo-drawer-in var(--motion-panel) var(--ease-panel) forwards;
+}
+
+@keyframes neo-modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-pop {
+  animation: neo-modal-pop var(--motion-normal) var(--ease-panel) forwards;
+}
+
+@keyframes neo-reveal-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-reveal {
+  animation: neo-reveal-stagger var(--motion-normal) var(--ease-panel) forwards;
+}
+
+/* Equalizer animations (Infinite only for active playing) */
+@keyframes equalizer-bounce {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 24px;
   }
 }
 
 .animate-equalizer-1 {
-  animation: equalizer-bounce 1.1s ease-in-out infinite alternate;
+  animation: equalizer-bounce 0.9s ease-in-out infinite alternate;
 }
 .animate-equalizer-2 {
-  animation: equalizer-bounce 0.85s ease-in-out infinite alternate;
+  animation: equalizer-bounce 0.65s ease-in-out infinite alternate;
 }
 .animate-equalizer-3 {
-  animation: equalizer-bounce 1.35s ease-in-out infinite alternate;
+  animation: equalizer-bounce 1.15s ease-in-out infinite alternate;
 }
 .animate-equalizer-4 {
-  animation: equalizer-bounce 0.7s ease-in-out infinite alternate;
-}
-.animate-equalizer-5 {
-  animation: equalizer-bounce 1.2s ease-in-out infinite alternate;
-}
-.animate-equalizer-6 {
-  animation: equalizer-bounce 0.95s ease-in-out infinite alternate;
+  animation: equalizer-bounce 0.55s ease-in-out infinite alternate;
 }
 
 @keyframes spin-slow {
@@ -84,32 +323,52 @@
   }
 }
 
-.animate-vinyl-33 {
-  animation: spin-slow 2.4s linear infinite;
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
 }
 
-.animate-vinyl-45 {
-  animation: spin-slow 1.7s linear infinite;
+.animate-vinyl-33 {
+  animation: spin-slow 2.4s linear infinite;
 }
 
 .vinyl-grooves {
   background: repeating-radial-gradient(
     circle at center,
-    rgba(255, 255, 255, 0.04) 0,
-    rgba(255, 255, 255, 0.04) 1px,
+    rgba(255, 255, 255, 0.05) 0,
+    rgba(255, 255, 255, 0.05) 1px,
     transparent 1px,
-    transparent 4px
+    transparent 3px
   );
 }
 
 .vinyl-sheen {
   background: conic-gradient(
-    from 35deg,
+    from 30deg,
     transparent 0deg,
-    rgba(255, 255, 255, 0.14) 45deg,
+    rgba(255, 255, 255, 0.18) 45deg,
     transparent 90deg,
     transparent 180deg,
-    rgba(255, 255, 255, 0.14) 225deg,
+    rgba(255, 255, 255, 0.18) 225deg,
     transparent 270deg
   );
+}
+
+/* ─── Accessibility: prefers-reduced-motion ─────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin-slow,
+  .animate-vinyl-33,
+  .animate-equalizer-1,
+  .animate-equalizer-2,
+  .animate-equalizer-3,
+  .animate-equalizer-4 {
+    animation: none !important;
+  }
 }
