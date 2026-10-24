@@ -28,25 +28,25 @@ export const QueueDrawer: React.FC = () => {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#1A1815]/30 backdrop-blur-xs z-50 transition-opacity"
+        className="fixed inset-0 bg-[#0D0D0D]/40 backdrop-blur-xs z-50 transition-opacity duration-200"
         onClick={() => setQueueOpen(false)}
       />
 
       {/* Drawer Container */}
-      <aside className="fixed top-0 right-0 bottom-0 w-full sm:w-[380px] md:w-[420px] bg-[#FAF7F0] border-l border-[#DDD6C8] z-50 flex flex-col shadow-2xl animate-in slide-in-from-right duration-200">
+      <aside className="fixed top-0 right-0 bottom-0 w-full sm:w-[400px] md:w-[440px] bg-[#F4F3EE] border-l-2 border-[#0D0D0D] z-50 flex flex-col shadow-[-6px_0px_0px_#0D0D0D] animate-drawer-in">
         
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-[#EAE5DA] flex items-center justify-between bg-white/70">
+        <div className="p-4 sm:p-5 border-b-2 border-[#0D0D0D] flex items-center justify-between bg-white select-none">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#1A1815] text-[#F5F2EB] flex items-center justify-center">
-              <Disc3 className="w-4 h-4" />
+            <div className="w-8 h-8 bg-[#0D0D0D] text-[#F4F3EE] border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#FF3700] flex items-center justify-center font-bold">
+              <Disc3 className="w-4 h-4 text-[#FF3700]" />
             </div>
             <div>
-              <h2 className="font-serif-display font-bold text-lg text-[#1A1815] leading-tight">
-                Danh sách chờ
+              <h2 className="font-display font-black text-base text-[#0D0D0D] tracking-tight uppercase">
+                Hàng đợi phát nhạc
               </h2>
-              <p className="text-[11.5px] font-mono text-[#8C877D]">
-                {queue.length} bài hát trong hàng đợi
+              <p className="text-[11px] font-mono text-[#525049]">
+                [ {queue.length} BẢN THU TRONG QUEUE ]
               </p>
             </div>
           </div>
@@ -55,7 +55,7 @@ export const QueueDrawer: React.FC = () => {
             {queue.length > 1 && (
               <button
                 onClick={clearQueue}
-                className="p-1.5 rounded-lg text-[#8C877D] hover:text-red-700 hover:bg-red-50 text-[12px] font-medium transition-colors flex items-center gap-1"
+                className="p-1.5 border border-[#0D0D0D] bg-white text-[#0D0D0D] hover:bg-red-600 hover:text-white text-xs font-mono font-bold transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1 shadow-[1px_1px_0px_#0D0D0D]"
                 title="Xóa danh sách chờ"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -64,9 +64,10 @@ export const QueueDrawer: React.FC = () => {
             )}
             <button
               onClick={() => setQueueOpen(false)}
-              className="p-1.5 rounded-lg text-[#8C877D] hover:text-[#1A1815] hover:bg-[#EAE5DA] transition-colors"
+              className="p-1.5 border-2 border-[#0D0D0D] bg-white text-[#0D0D0D] hover:bg-[#FF3700] shadow-[2px_2px_0px_#0D0D0D] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-120"
+              title="Đóng hàng đợi"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
         </div>
@@ -77,40 +78,40 @@ export const QueueDrawer: React.FC = () => {
           {/* Section: Now Playing */}
           {currentSong && (
             <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8C877D] block mb-2.5">
-                Đang phát hiện tại
+              <span className="neo-badge bg-[#0D0D0D] text-[#F4F3EE] border-[#0D0D0D] block w-fit mb-2">
+                ĐANG PHÁT HIỆN TẠI
               </span>
-              <div className="p-3 rounded-xl bg-white border border-[#DCD5C5] shadow-xs flex items-center gap-3 relative overflow-hidden group">
-                <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#E0DACE] flex-shrink-0 relative">
+              <div className="p-3 bg-white border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#FF3700] flex items-center gap-3 relative overflow-hidden group">
+                <div className="w-12 h-12 border-2 border-[#0D0D0D] flex-shrink-0 relative bg-[#0D0D0D]">
                   <img
                     src={currentSong.coverUrl}
                     alt={currentSong.title}
                     className="w-full h-full object-cover"
                   />
                   {isPlaying && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                       <div className="flex items-end gap-0.5 h-3">
-                        <span className="w-0.5 bg-white rounded-full animate-equalizer-1" />
-                        <span className="w-0.5 bg-white rounded-full animate-equalizer-2" />
-                        <span className="w-0.5 bg-white rounded-full animate-equalizer-3" />
+                        <span className="w-0.5 bg-[#FF3700] animate-equalizer-1" />
+                        <span className="w-0.5 bg-[#FF3700] animate-equalizer-2" />
+                        <span className="w-0.5 bg-[#FF3700] animate-equalizer-3" />
                       </div>
                     </div>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[13.5px] text-[#1A1815] truncate">
+                  <p className="font-display font-bold text-xs sm:text-sm text-[#0D0D0D] truncate">
                     {currentSong.title}
                   </p>
-                  <p className="text-[12px] text-[#7C766C] truncate">
+                  <p className="text-[11.5px] font-mono text-[#525049] truncate mt-0.5">
                     {currentSong.artist}
                   </p>
-                  <span className="text-[11px] font-mono text-[#C25E38] font-medium block mt-0.5">
-                    {currentSong.genre}
+                  <span className="text-[10px] font-mono font-bold text-[#FF3700] block mt-0.5">
+                    {currentSong.genre} • {currentSong.releaseYear}
                   </span>
                 </div>
 
-                <span className="text-[11.5px] font-mono text-[#8C877D]">
+                <span className="text-[11px] font-mono font-bold text-[#0D0D0D]">
                   {formatTime(currentSong.duration)}
                 </span>
               </div>
@@ -119,44 +120,44 @@ export const QueueDrawer: React.FC = () => {
 
           {/* Section: Up Next in Queue */}
           <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#8C877D]">
-                Tiếp theo trong hàng đợi ({queue.length > 1 ? queue.length - 1 : 0})
+            <div className="flex items-center justify-between mb-2">
+              <span className="neo-badge bg-white text-[#0D0D0D] border-[#0D0D0D]">
+                TIẾP THEO ({queue.length > 1 ? queue.length - 1 : 0})
               </span>
             </div>
 
             {queue.length <= 1 ? (
-              <div className="p-6 text-center border border-dashed border-[#DDD6C8] rounded-2xl bg-white/40">
-                <Music className="w-8 h-8 text-[#B0A99C] mx-auto mb-2 stroke-[1.5]" />
-                <p className="text-[13px] font-medium text-[#4A453C]">Hàng đợi trống</p>
-                <p className="text-[11.5px] text-[#8C877D] mt-1">
-                  Chọn thêm bài hát từ Trang chủ hoặc Danh mục để nghe liên tục.
+              <div className="p-8 text-center border-2 border-dashed border-[#0D0D0D] bg-white">
+                <Music className="w-8 h-8 text-[#828075] mx-auto mb-2 stroke-[1.5]" />
+                <p className="font-display font-bold text-sm text-[#0D0D0D]">HÀNG ĐỢI ĐANG TRỐNG</p>
+                <p className="text-xs font-mono text-[#525049] mt-1">
+                  Thêm bản thu từ trang chủ hoặc album để tiếp tục dòng phát.
                 </p>
               </div>
             ) : (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {queue.map((song, idx) => {
                   if (idx === currentIndex) return null; // Already shown in Now Playing
                   return (
                     <div
                       key={`${song.id}-${idx}`}
-                      className="group p-2.5 rounded-xl hover:bg-white hover:border-[#DCD5C5] border border-transparent transition-all flex items-center gap-3 cursor-pointer"
+                      className="neo-track-row group p-2.5 bg-white border border-[#0D0D0D] hover:border-2 hover:border-[#0D0D0D] hover:shadow-[2px_2px_0px_#0D0D0D] flex items-center gap-3 cursor-pointer select-none"
                     >
-                      <div className="text-[11.5px] font-mono text-[#9B958A] w-4 text-center">
-                        {idx + 1}
+                      <div className="text-[11px] font-mono font-bold text-[#525049] w-5 text-center">
+                        {idx < 9 ? `0${idx + 1}` : idx + 1}
                       </div>
 
-                      <div className="w-10 h-10 rounded-md overflow-hidden border border-[#E0DACE] flex-shrink-0 relative">
+                      <div className="w-10 h-10 border border-[#0D0D0D] flex-shrink-0 relative overflow-hidden bg-[#0D0D0D]">
                         <img
                           src={song.coverUrl}
                           alt={song.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover neo-img-zoom"
                         />
                         <button
                           onClick={() => playSong(song)}
-                          className="absolute inset-0 bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-140"
                         >
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
+                          <Play className="w-3.5 h-3.5 fill-current ml-0.5 text-[#FF3700] hover:scale-110 transition-transform duration-120" />
                         </button>
                       </div>
 
@@ -164,16 +165,16 @@ export const QueueDrawer: React.FC = () => {
                         className="min-w-0 flex-1"
                         onClick={() => playSong(song)}
                       >
-                        <p className="text-[13px] font-medium text-[#1A1815] truncate group-hover:text-[#C25E38] transition-colors">
+                        <p className="font-display font-bold text-xs text-[#0D0D0D] truncate group-hover:text-[#FF3700] transition-colors duration-140">
                           {song.title}
                         </p>
-                        <p className="text-[11.5px] text-[#7C766C] truncate">
+                        <p className="text-[11px] font-mono text-[#525049] truncate mt-0.5">
                           {song.artist}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-mono text-[#8C877D]">
+                        <span className="text-[10.5px] font-mono text-[#525049]">
                           {formatTime(song.duration)}
                         </span>
                         <button
@@ -181,8 +182,8 @@ export const QueueDrawer: React.FC = () => {
                             e.stopPropagation();
                             removeFromQueue(idx);
                           }}
-                          className="p-1 rounded-md text-[#B0A99C] hover:text-red-700 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
-                          title="Gỡ khỏi danh sách chờ"
+                          className="p-1 border border-transparent hover:border-[#0D0D0D] hover:bg-red-600 hover:text-white active:scale-90 transition-all duration-120"
+                          title="Gỡ khỏi hàng đợi"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
