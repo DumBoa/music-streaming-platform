@@ -49,44 +49,34 @@ export const LyricsOverlay: React.FC = () => {
   });
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#141210] text-[#F5F2EB] flex flex-col overflow-hidden animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 bg-[#0A0A0B] text-[#F4F3EE] flex flex-col overflow-hidden animate-in fade-in duration-200 select-none">
       
-      {/* Dynamic Ambient Background Glow */}
-      <div
-        className="absolute inset-0 opacity-20 pointer-events-none blur-3xl scale-125"
-        style={{
-          backgroundImage: `url(${currentSong.coverUrl})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
-
-      {/* Top Header Controls */}
-      <header className="relative z-10 px-6 sm:px-12 py-6 flex items-center justify-between border-b border-white/10">
+      {/* Top Header Controls in Swiss Poster Grid */}
+      <header className="relative z-10 px-6 sm:px-12 py-4 flex items-center justify-between border-b-2 border-white/20 bg-[#0A0A0B]">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#C25E38]/20 border border-[#C25E38]/40 flex items-center justify-center text-[#C25E38]">
-            <Mic2 className="w-4 h-4" />
+          <div className="w-8 h-8 bg-[#FF3700] text-[#0D0D0D] border-2 border-white flex items-center justify-center font-bold">
+            <Mic2 className="w-4 h-4 stroke-[2.5]" />
           </div>
           <div>
-            <h1 className="font-serif-display font-semibold text-lg text-white">
-              Lời bài hát thời gian thực (Synced Lyrics)
+            <h1 className="font-display font-black text-sm uppercase tracking-wider text-white">
+              Đồng bộ lời bài hát // Synced Lyrics Display
             </h1>
-            <p className="text-[12px] font-mono text-white/50">
-              {currentSong.title} — {currentSong.artist}
+            <p className="text-[11px] font-mono text-white/50">
+              {currentSong.title} — {currentSong.artist} [CATALOG: SNR-{currentSong.id}]
             </p>
           </div>
         </div>
 
         <button
           onClick={() => setLyricsOpen(false)}
-          className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition-all"
+          className="p-1.5 border-2 border-white bg-white text-[#0D0D0D] hover:bg-[#FF3700] hover:border-[#FF3700] font-bold shadow-[2px_2px_0px_#FF3700] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-120"
           title="Đóng (Esc)"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5 stroke-[2.5]" />
         </button>
       </header>
 
-      {/* Main Content Area: Split Two Columns on Desktop */}
+      {/* Main Content Area: Split Columns on Desktop */}
       <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-[1360px] mx-auto w-full px-6 sm:px-12 py-8 overflow-hidden">
         
         {/* Left Column: Album Art & Spinning Vinyl Record */}
@@ -94,12 +84,12 @@ export const LyricsOverlay: React.FC = () => {
           <div className="relative">
             {/* Vinyl record slipping out */}
             <div
-              className={`w-64 h-64 rounded-full bg-[#1A1815] border-4 border-[#2D2A26] shadow-2xl absolute -top-8 -right-12 z-0 vinyl-grooves ${
+              className={`w-64 h-64 rounded-full bg-[#11100E] border-4 border-[#25221E] shadow-2xl absolute -top-8 -right-12 z-0 vinyl-grooves ${
                 isPlaying ? 'animate-vinyl-33' : ''
               }`}
             >
               <div className="absolute inset-0 vinyl-sheen rounded-full pointer-events-none" />
-              <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-2 border-white/20 overflow-hidden">
+              <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-2 border-[#FF3700] overflow-hidden bg-[#FF3700] flex items-center justify-center text-[#0D0D0D] font-mono font-bold text-[10px]">
                 <img
                   src={currentSong.coverUrl}
                   alt="label"
@@ -108,8 +98,8 @@ export const LyricsOverlay: React.FC = () => {
               </div>
             </div>
 
-            {/* Album Jacket */}
-            <div className="w-64 h-64 rounded-2xl overflow-hidden shadow-2xl border border-white/20 relative z-10 bg-[#1A1815]">
+            {/* Album Jacket with sharp border */}
+            <div className="w-64 h-64 border-2 border-white shadow-[6px_6px_0px_#FF3700] relative z-10 bg-[#0D0D0D] overflow-hidden">
               <img
                 src={currentSong.coverUrl}
                 alt={currentSong.title}
@@ -118,31 +108,35 @@ export const LyricsOverlay: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-center pt-4">
-            <h2 className="font-serif-display font-bold text-2xl text-white">
+          <div className="text-center pt-2 max-w-xs">
+            <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] border-white text-[9.5px]">
+              MASTER RECORDING // {currentSong.releaseYear}
+            </span>
+            <h2 className="font-display font-black text-2xl text-white tracking-tight mt-2">
               {currentSong.title}
             </h2>
-            <p className="text-sm font-medium text-white/70 mt-1">
+            <p className="font-mono text-xs text-white/70 mt-1">
               {currentSong.artist}
             </p>
-            <p className="text-xs font-mono text-[#C25E38] mt-1.5 uppercase tracking-widest">
-              {currentSong.album} ({currentSong.releaseYear})
+            <p className="text-[11px] font-mono text-[#FF3700] mt-1 uppercase tracking-widest">
+              {currentSong.album}
             </p>
           </div>
         </div>
 
-        {/* Right Column: Scrolling Karaoke Lyrics List */}
+        {/* Right Column: High-Impact Typography Lyrics */}
         <div className="lg:col-span-8 flex flex-col justify-center overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-white/20">
           {lyrics.length === 0 ? (
-            <div className="text-center py-20 text-white/40 font-serif-display text-xl">
-              Chưa có dữ liệu lời bài hát đồng bộ cho tác phẩm này.
-              <br />
-              <span className="text-sm font-sans-ui text-white/30 block mt-2">
-                Nghệ sĩ có thể tải file .lrc trong Sonora Studio.
+            <div className="text-center py-20 border-2 border-dashed border-white/20 p-8">
+              <p className="font-display font-bold text-xl text-white/70 uppercase">
+                Chưa có dữ liệu lời bài hát cho bản ghi âm này.
+              </p>
+              <span className="text-xs font-mono text-white/40 block mt-2">
+                Nghệ sĩ có thể tải file định dạng .lrc trong Artist Studio Portal.
               </span>
             </div>
           ) : (
-            <div className="space-y-6 py-24">
+            <div className="space-y-8 py-24">
               {lyrics.map((line, index) => {
                 const isActive = index === currentLineIndex;
                 const isPast = index < currentLineIndex;
@@ -152,18 +146,15 @@ export const LyricsOverlay: React.FC = () => {
                     key={`${line.time}-${index}`}
                     ref={isActive ? activeLineRef : null}
                     onClick={() => seekTo(line.time)}
-                    className={`cursor-pointer transition-all duration-300 py-1.5 rounded-xl px-4 select-none ${
+                    className={`cursor-pointer transition-all duration-200 select-none ${
                       isActive
-                        ? 'text-white font-bold text-2xl sm:text-3xl lg:text-4xl scale-102 bg-white/5 shadow-inner'
+                        ? 'text-[#FF3700] font-display font-black text-3xl sm:text-4xl lg:text-5xl border-l-4 border-[#FF3700] pl-5'
                         : isPast
-                        ? 'text-white/40 text-lg sm:text-xl hover:text-white/70'
-                        : 'text-white/25 text-lg sm:text-xl hover:text-white/60'
+                        ? 'text-white/60 font-display font-bold text-xl sm:text-2xl hover:text-white pl-5'
+                        : 'text-white/25 font-display font-bold text-xl sm:text-2xl hover:text-white/60 pl-5'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      {isActive && (
-                        <span className="w-2 h-2 rounded-full bg-[#C25E38] animate-ping" />
-                      )}
                       <span>{line.text}</span>
                     </div>
                   </div>
@@ -175,9 +166,10 @@ export const LyricsOverlay: React.FC = () => {
 
       </div>
 
-      {/* Bottom Hint */}
-      <footer className="relative z-10 px-6 py-3 border-t border-white/10 text-center text-[12px] font-mono text-white/40 bg-black/30">
-        Bấm vào bất kỳ dòng lời bài hát nào để nhảy tới mốc thời gian đó
+      {/* Bottom Technical Status Bar */}
+      <footer className="relative z-10 px-6 py-2.5 border-t-2 border-white/20 text-center text-[11px] font-mono text-white/60 bg-black/60 flex items-center justify-between">
+        <span>CLICK BẤT KỲ DÒNG NÀO ĐỂ NHẢY TỚI MỐC THỜI GIAN ĐÓ</span>
+        <span className="hidden sm:inline font-bold text-[#FF3700]">SONORA SYNC AUDIO ENGINE</span>
       </footer>
     </div>
   );
