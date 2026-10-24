@@ -11,7 +11,7 @@ interface ClientLayoutProps {
 
 export const ClientLayout: React.FC<ClientLayoutProps> = ({ onOpenAuth }) => {
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#1A1815] font-sans-ui selection:bg-[#1A1815] selection:text-white flex flex-col relative">
+    <div className="min-h-screen bg-[#F4F3EE] text-[#0D0D0D] font-sans-ui selection:bg-[#FF3700] selection:text-white flex flex-col relative">
       
       {/* Persistent Top Navigation Bar */}
       <TopNavbar onOpenAuth={onOpenAuth} />
