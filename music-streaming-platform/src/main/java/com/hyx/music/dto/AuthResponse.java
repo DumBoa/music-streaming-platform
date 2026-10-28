@@ -16,5 +16,9 @@ public class AuthResponse {
     private Long id;
     private String username;
     private String email;
+    private String fullName;
+    private String avatarUrl;
+    private String stageName;
     private String role;
+    private String subscriptionTier;
 }
