@@ -9,12 +9,11 @@ export const LyricsOverlay: React.FC = () => {
     currentSong,
     currentTime,
     seekTo,
-    isPlaying
+    isPlaying,
   } = usePlayerStore();
 
   const activeLineRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to active lyric line smoothly
   useEffect(() => {
     if (activeLineRef.current) {
       activeLineRef.current.scrollIntoView({
@@ -24,7 +23,6 @@ export const LyricsOverlay: React.FC = () => {
     }
   }, [currentTime]);
 
-  // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLyricsOpen(false);
@@ -39,7 +37,6 @@ export const LyricsOverlay: React.FC = () => {
 
   const lyrics = currentSong.lyrics || [];
 
-  // Determine which line is currently active
   const currentLineIndex = lyrics.findIndex((line, index) => {
     const nextLine = lyrics[index + 1];
     if (nextLine) {
@@ -49,94 +46,94 @@ export const LyricsOverlay: React.FC = () => {
   });
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0A0A0B] text-[#F4F3EE] flex flex-col overflow-hidden animate-in fade-in duration-200 select-none">
-      
-      {/* Top Header Controls in Swiss Poster Grid */}
-      <header className="relative z-10 px-6 sm:px-12 py-4 flex items-center justify-between border-b-2 border-white/20 bg-[#0A0A0B]">
+    <div className="fixed inset-0 z-50 bg-[#09090B] text-white flex flex-col overflow-hidden animate-in fade-in duration-200 select-none">
+      {/* Ambient Blurred Album Cover Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <img
+          src={currentSong.coverUrl}
+          alt=""
+          className="w-full h-full object-cover scale-125 blur-[90px] opacity-35 saturate-150"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/50 to-black/85" />
+      </div>
+
+      {/* Top Glass Header */}
+      <header className="relative z-10 px-6 sm:px-10 py-4 flex items-center justify-between border-b border-white/10 bg-black/25 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-[#FF3700] text-[#0D0D0D] border-2 border-white flex items-center justify-center font-bold">
-            <Mic2 className="w-4 h-4 stroke-[2.5]" />
+          <div className="w-9 h-9 rounded-md bg-[#FF5733]/20 border border-[#FF6B4A]/30 text-[#FF8566] flex items-center justify-center">
+            <Mic2 className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="font-display font-black text-sm uppercase tracking-wider text-white">
-              Đồng bộ lời bài hát // Synced Lyrics Display
+            <h1 className="font-display font-bold text-sm text-white">
+              Lời bài hát đồng bộ
             </h1>
-            <p className="text-[11px] font-mono text-white/50">
-              {currentSong.title} — {currentSong.artist} [CATALOG: SNR-{currentSong.id}]
+            <p className="text-xs text-white/60">
+              {currentSong.title} • {currentSong.artist}
             </p>
           </div>
         </div>
 
         <button
           onClick={() => setLyricsOpen(false)}
-          className="p-1.5 border-2 border-white bg-white text-[#0D0D0D] hover:bg-[#FF3700] hover:border-[#FF3700] font-bold shadow-[2px_2px_0px_#FF3700] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-120"
+          className="p-2 rounded-md bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
           title="Đóng (Esc)"
         >
-          <X className="w-5 h-5 stroke-[2.5]" />
+          <X className="w-5 h-5" />
         </button>
       </header>
 
-      {/* Main Content Area: Split Columns on Desktop */}
+      {/* Split Layout: Album Art & Lyrics */}
       <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-[1360px] mx-auto w-full px-6 sm:px-12 py-8 overflow-hidden">
-        
-        {/* Left Column: Album Art & Spinning Vinyl Record */}
-        <div className="hidden lg:flex lg:col-span-4 flex-col items-center justify-center space-y-6">
-          <div className="relative">
-            {/* Vinyl record slipping out */}
-            <div
-              className={`w-64 h-64 rounded-full bg-[#11100E] border-4 border-[#25221E] shadow-2xl absolute -top-8 -right-12 z-0 vinyl-grooves ${
-                isPlaying ? 'animate-vinyl-33' : ''
-              }`}
-            >
-              <div className="absolute inset-0 vinyl-sheen rounded-full pointer-events-none" />
-              <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border-2 border-[#FF3700] overflow-hidden bg-[#FF3700] flex items-center justify-center text-[#0D0D0D] font-mono font-bold text-[10px]">
-                <img
-                  src={currentSong.coverUrl}
-                  alt="label"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            {/* Album Jacket with sharp border */}
-            <div className="w-64 h-64 border-2 border-white shadow-[6px_6px_0px_#FF3700] relative z-10 bg-[#0D0D0D] overflow-hidden">
+        {/* Left: Floating Album Artwork */}
+        <div className="hidden lg:flex lg:col-span-5 flex-col items-center justify-center space-y-6">
+          <div className="relative group">
+            <div className="w-72 h-72 xl:w-80 xl:h-80 rounded-lg overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
               <img
                 src={currentSong.coverUrl}
                 alt={currentSong.title}
-                className="w-full h-full object-cover"
+                className={`w-full h-full object-cover transition-transform duration-700 ${
+                  isPlaying ? 'scale-105' : 'scale-100'
+                }`}
               />
             </div>
+            {isPlaying && (
+              <div className="absolute bottom-4 right-4 px-3 py-1.5 rounded-md bg-black/60 backdrop-blur-md border border-white/15 flex items-center gap-1.5">
+                <div className="flex items-end gap-0.5 h-3">
+                  <span className="w-0.5 rounded-full bg-violet-400 animate-equalizer-1" />
+                  <span className="w-0.5 rounded-full bg-[#FF7E5F] animate-equalizer-2" />
+                  <span className="w-0.5 rounded-full bg-violet-400 animate-equalizer-3" />
+                </div>
+                <span className="text-[10px] font-semibold text-white/90">Đang phát</span>
+              </div>
+            )}
           </div>
 
-          <div className="text-center pt-2 max-w-xs">
-            <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] border-white text-[9.5px]">
-              MASTER RECORDING // {currentSong.releaseYear}
-            </span>
-            <h2 className="font-display font-black text-2xl text-white tracking-tight mt-2">
+          <div className="text-center max-w-sm">
+            <h2 className="font-display font-extrabold text-2xl text-white tracking-tight">
               {currentSong.title}
             </h2>
-            <p className="font-mono text-xs text-white/70 mt-1">
+            <p className="text-sm text-white/75 mt-1 font-medium">
               {currentSong.artist}
             </p>
-            <p className="text-[11px] font-mono text-[#FF3700] mt-1 uppercase tracking-widest">
-              {currentSong.album}
+            <p className="text-xs text-[#FF8566]/80 mt-1">
+              {currentSong.album} • {currentSong.releaseYear}
             </p>
           </div>
         </div>
 
-        {/* Right Column: High-Impact Typography Lyrics */}
-        <div className="lg:col-span-8 flex flex-col justify-center overflow-y-auto pr-4 scrollbar-thin scrollbar-thumb-white/20">
+        {/* Right: Synced Lyrics Stream */}
+        <div className="lg:col-span-7 flex flex-col justify-center overflow-y-auto pr-4">
           {lyrics.length === 0 ? (
-            <div className="text-center py-20 border-2 border-dashed border-white/20 p-8">
-              <p className="font-display font-bold text-xl text-white/70 uppercase">
-                Chưa có dữ liệu lời bài hát cho bản ghi âm này.
+            <div className="text-center py-20 rounded-lg border border-dashed border-white/15 bg-white/5 backdrop-blur-md p-8">
+              <p className="font-display font-bold text-xl text-white/80">
+                Chưa có lời bài hát cho ca khúc này
               </p>
-              <span className="text-xs font-mono text-white/40 block mt-2">
-                Nghệ sĩ có thể tải file định dạng .lrc trong Artist Studio Portal.
+              <span className="text-sm text-white/50 block mt-2">
+                Nghệ sĩ có thể tải file định dạng .lrc trong Artist Studio.
               </span>
             </div>
           ) : (
-            <div className="space-y-8 py-24">
+            <div className="space-y-7 py-24">
               {lyrics.map((line, index) => {
                 const isActive = index === currentLineIndex;
                 const isPast = index < currentLineIndex;
@@ -146,30 +143,27 @@ export const LyricsOverlay: React.FC = () => {
                     key={`${line.time}-${index}`}
                     ref={isActive ? activeLineRef : null}
                     onClick={() => seekTo(line.time)}
-                    className={`cursor-pointer transition-all duration-200 select-none ${
+                    className={`cursor-pointer transition-all duration-300 select-none ${
                       isActive
-                        ? 'text-[#FF3700] font-display font-black text-3xl sm:text-4xl lg:text-5xl border-l-4 border-[#FF3700] pl-5'
+                        ? 'text-white font-display font-extrabold text-3xl sm:text-4xl lg:text-[42px] leading-tight scale-[1.02] origin-left drop-shadow-[0_2px_20px_rgba(255,87,51,0.45)]'
                         : isPast
-                        ? 'text-white/60 font-display font-bold text-xl sm:text-2xl hover:text-white pl-5'
-                        : 'text-white/25 font-display font-bold text-xl sm:text-2xl hover:text-white/60 pl-5'
+                        ? 'text-white/55 font-display font-semibold text-xl sm:text-2xl hover:text-white/90'
+                        : 'text-white/25 font-display font-semibold text-xl sm:text-2xl hover:text-white/60'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span>{line.text}</span>
-                    </div>
+                    {line.text}
                   </div>
                 );
               })}
             </div>
           )}
         </div>
-
       </div>
 
-      {/* Bottom Technical Status Bar */}
-      <footer className="relative z-10 px-6 py-2.5 border-t-2 border-white/20 text-center text-[11px] font-mono text-white/60 bg-black/60 flex items-center justify-between">
-        <span>CLICK BẤT KỲ DÒNG NÀO ĐỂ NHẢY TỚI MỐC THỜI GIAN ĐÓ</span>
-        <span className="hidden sm:inline font-bold text-[#FF3700]">SONORA SYNC AUDIO ENGINE</span>
+      {/* Subtle Footer Hint */}
+      <footer className="relative z-10 px-6 py-3 border-t border-white/10 text-xs text-white/50 bg-black/30 backdrop-blur-md flex items-center justify-between">
+        <span>Nhấp vào bất kỳ dòng lời nào để tua nhanh đến đoạn nhạc đó</span>
+        <span className="hidden sm:inline font-medium text-[#FF8566]">Sonora Sync Lyrics</span>
       </footer>
     </div>
   );

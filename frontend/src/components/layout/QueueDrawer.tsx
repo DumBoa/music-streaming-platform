@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Trash2, Play, Music, Disc3 } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { X, Trash2, Play, Music, Maximize2, Radio } from 'lucide-react';
 import { usePlayerStore } from '../../store/usePlayerStore';
 
 const formatTime = (seconds: number): string => {
@@ -13,190 +13,212 @@ export const QueueDrawer: React.FC = () => {
   const {
     isQueueOpen,
     setQueueOpen,
+    setLyricsOpen,
     queue,
     currentSong,
     currentIndex,
+    currentTime,
     isPlaying,
     playSong,
+    seekTo,
     removeFromQueue,
     clearQueue,
   } = usePlayerStore();
+
+  const activeLyricRef = useRef<HTMLDivElement>(null);
+
+  const lyrics = currentSong?.lyrics || [];
+  const currentLineIndex = lyrics.findIndex((line, index) => {
+    const nextLine = lyrics[index + 1];
+    if (nextLine) return currentTime >= line.time && currentTime < nextLine.time;
+    return currentTime >= line.time;
+  });
+
+  useEffect(() => {
+    if (isQueueOpen && activeLyricRef.current) {
+      activeLyricRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [currentLineIndex, isQueueOpen]);
 
   if (!isQueueOpen) return null;
 
   return (
     <>
-      {/* Backdrop */}
+      {/* Mobile / Tablet Backdrop (hidden on xl where it docks cleanly) */}
       <div
-        className="fixed inset-0 bg-[#0D0D0D]/40 backdrop-blur-xs z-50 transition-opacity duration-200"
+        className="xl:hidden fixed inset-0 bg-black/55 backdrop-blur-sm z-40 transition-opacity duration-200"
         onClick={() => setQueueOpen(false)}
       />
 
-      {/* Drawer Container */}
-      <aside className="fixed top-0 right-0 bottom-0 w-full sm:w-[400px] md:w-[440px] bg-[#F4F3EE] border-l-2 border-[#0D0D0D] z-50 flex flex-col shadow-[-6px_0px_0px_#0D0D0D] animate-drawer-in">
-        
+      {/* Right Docked Lyrics & Queue Panel */}
+      <aside className="fixed top-0 right-0 bottom-0 w-full sm:w-[360px] xl:w-[340px] bg-[var(--canvas-surface)] border-l border-[var(--border-hairline)] z-40 flex flex-col shadow-2xl xl:shadow-none pb-24 animate-drawer-in select-none">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b-2 border-[#0D0D0D] flex items-center justify-between bg-white select-none">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-[#0D0D0D] text-[#F4F3EE] border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#FF3700] flex items-center justify-center font-bold">
-              <Disc3 className="w-4 h-4 text-[#FF3700]" />
-            </div>
-            <div>
-              <h2 className="font-display font-black text-base text-[#0D0D0D] tracking-tight uppercase">
-                Hàng đợi phát nhạc
-              </h2>
-              <p className="text-[11px] font-mono text-[#525049]">
-                [ {queue.length} BẢN THU TRONG QUEUE ]
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {queue.length > 1 && (
+        <div className="h-16 px-5 border-b border-[var(--border-hairline)] flex items-center justify-between flex-shrink-0">
+          <h2 className="font-display font-bold text-sm text-[var(--ink)]">
+            Lyrics &amp; Queue Drawer
+          </h2>
+          <div className="flex items-center gap-1.5">
+            {currentSong && (
               <button
-                onClick={clearQueue}
-                className="p-1.5 border border-[#0D0D0D] bg-white text-[#0D0D0D] hover:bg-red-600 hover:text-white text-xs font-mono font-bold transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1 shadow-[1px_1px_0px_#0D0D0D]"
-                title="Xóa danh sách chờ"
+                onClick={() => setLyricsOpen(true)}
+                className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white/[0.06] transition-colors cursor-pointer"
+                title="Mở lời bài hát toàn màn hình"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Dọn sạch</span>
+                <Maximize2 className="w-3.5 h-3.5" />
               </button>
             )}
             <button
               onClick={() => setQueueOpen(false)}
-              className="p-1.5 border-2 border-[#0D0D0D] bg-white text-[#0D0D0D] hover:bg-[#FF3700] shadow-[2px_2px_0px_#0D0D0D] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-120"
-              title="Đóng hàng đợi"
+              className="p-1.5 rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              title="Đóng"
             >
-              <X className="w-4 h-4 stroke-[2.5]" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-6">
-          
-          {/* Section: Now Playing */}
-          {currentSong && (
-            <div>
-              <span className="neo-badge bg-[#0D0D0D] text-[#F4F3EE] border-[#0D0D0D] block w-fit mb-2">
-                ĐANG PHÁT HIỆN TẠI
-              </span>
-              <div className="p-3 bg-white border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#FF3700] flex items-center gap-3 relative overflow-hidden group">
-                <div className="w-12 h-12 border-2 border-[#0D0D0D] flex-shrink-0 relative bg-[#0D0D0D]">
-                  <img
-                    src={currentSong.coverUrl}
-                    alt={currentSong.title}
-                    className="w-full h-full object-cover"
-                  />
-                  {isPlaying && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <div className="flex items-end gap-0.5 h-3">
-                        <span className="w-0.5 bg-[#FF3700] animate-equalizer-1" />
-                        <span className="w-0.5 bg-[#FF3700] animate-equalizer-2" />
-                        <span className="w-0.5 bg-[#FF3700] animate-equalizer-3" />
-                      </div>
-                    </div>
-                  )}
-                </div>
+        {/* Top Half: Synced Lyrics Preview */}
+        <div className="flex-1 min-h-[180px] max-h-[42%] overflow-y-auto px-5 py-4 border-b border-[var(--border-hairline)] space-y-3">
+          <p className="text-[11px] font-medium text-[var(--ink-subtle)]">
+            Lời bài hát đồng bộ...
+          </p>
 
-                <div className="min-w-0 flex-1">
-                  <p className="font-display font-bold text-xs sm:text-sm text-[#0D0D0D] truncate">
-                    {currentSong.title}
-                  </p>
-                  <p className="text-[11.5px] font-mono text-[#525049] truncate mt-0.5">
-                    {currentSong.artist}
-                  </p>
-                  <span className="text-[10px] font-mono font-bold text-[#FF3700] block mt-0.5">
-                    {currentSong.genre} • {currentSong.releaseYear}
-                  </span>
-                </div>
-
-                <span className="text-[11px] font-mono font-bold text-[#0D0D0D]">
-                  {formatTime(currentSong.duration)}
-                </span>
-              </div>
+          {!currentSong || lyrics.length === 0 ? (
+            <div className="py-6 text-xs text-[var(--ink-subtle)] leading-relaxed">
+              Chưa có lời bài hát đồng bộ cho bản thu này. Nhấn biểu tượng mở rộng để xem hoặc nghe tiếp trong danh sách chờ.
+            </div>
+          ) : (
+            <div className="space-y-3 py-2">
+              {lyrics.map((line, index) => {
+                const isActive = index === currentLineIndex;
+                return (
+                  <div
+                    key={`${line.time}-${index}`}
+                    ref={isActive ? activeLyricRef : null}
+                    onClick={() => seekTo(line.time)}
+                    className={`cursor-pointer transition-all duration-200 leading-relaxed ${
+                      isActive
+                        ? 'text-[var(--ink)] font-display font-bold text-[15px]'
+                        : 'text-[var(--ink-subtle)] hover:text-[var(--ink-muted)] text-[13px]'
+                    }`}
+                  >
+                    {line.text}
+                  </div>
+                );
+              })}
             </div>
           )}
+        </div>
 
-          {/* Section: Up Next in Queue */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="neo-badge bg-white text-[#0D0D0D] border-[#0D0D0D]">
-                TIẾP THEO ({queue.length > 1 ? queue.length - 1 : 0})
+        {/* Middle: Now Playing Mini Card */}
+        {currentSong && (
+          <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center gap-3 bg-white/[0.02] flex-shrink-0">
+            <div className="w-12 h-12 rounded-md overflow-hidden flex-shrink-0 relative bg-[var(--canvas-subtle)]">
+              <img
+                src={currentSong.coverUrl}
+                alt={currentSong.title}
+                className="w-full h-full object-cover"
+              />
+              {isPlaying && (
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                  <div className="flex items-end gap-0.5 h-3">
+                    <span className="w-0.5 rounded-full bg-[#FF5733] animate-equalizer-1" />
+                    <span className="w-0.5 rounded-full bg-[#FF7E5F] animate-equalizer-2" />
+                    <span className="w-0.5 rounded-full bg-[#FF5733] animate-equalizer-3" />
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-display font-semibold text-sm text-[var(--ink)] truncate">
+                {currentSong.title}
+              </p>
+              <p className="text-xs text-[var(--ink-muted)] truncate">
+                {currentSong.artist}
+              </p>
+              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-medium text-[var(--ink-muted)]">
+                <Radio className="w-2.5 h-2.5 text-[#FF5733]" /> HQ Audio
               </span>
             </div>
+          </div>
+        )}
 
-            {queue.length <= 1 ? (
-              <div className="p-8 text-center border-2 border-dashed border-[#0D0D0D] bg-white">
-                <Music className="w-8 h-8 text-[#828075] mx-auto mb-2 stroke-[1.5]" />
-                <p className="font-display font-bold text-sm text-[#0D0D0D]">HÀNG ĐỢI ĐANG TRỐNG</p>
-                <p className="text-xs font-mono text-[#525049] mt-1">
-                  Thêm bản thu từ trang chủ hoặc album để tiếp tục dòng phát.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {queue.map((song, idx) => {
-                  if (idx === currentIndex) return null; // Already shown in Now Playing
-                  return (
-                    <div
-                      key={`${song.id}-${idx}`}
-                      className="neo-track-row group p-2.5 bg-white border border-[#0D0D0D] hover:border-2 hover:border-[#0D0D0D] hover:shadow-[2px_2px_0px_#0D0D0D] flex items-center gap-3 cursor-pointer select-none"
-                    >
-                      <div className="text-[11px] font-mono font-bold text-[#525049] w-5 text-center">
-                        {idx < 9 ? `0${idx + 1}` : idx + 1}
-                      </div>
-
-                      <div className="w-10 h-10 border border-[#0D0D0D] flex-shrink-0 relative overflow-hidden bg-[#0D0D0D]">
-                        <img
-                          src={song.coverUrl}
-                          alt={song.title}
-                          className="w-full h-full object-cover neo-img-zoom"
-                        />
-                        <button
-                          onClick={() => playSong(song)}
-                          className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-140"
-                        >
-                          <Play className="w-3.5 h-3.5 fill-current ml-0.5 text-[#FF3700] hover:scale-110 transition-transform duration-120" />
-                        </button>
-                      </div>
-
-                      <div
-                        className="min-w-0 flex-1"
-                        onClick={() => playSong(song)}
-                      >
-                        <p className="font-display font-bold text-xs text-[#0D0D0D] truncate group-hover:text-[#FF3700] transition-colors duration-140">
-                          {song.title}
-                        </p>
-                        <p className="text-[11px] font-mono text-[#525049] truncate mt-0.5">
-                          {song.artist}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10.5px] font-mono text-[#525049]">
-                          {formatTime(song.duration)}
-                        </span>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeFromQueue(idx);
-                          }}
-                          className="p-1 border border-transparent hover:border-[#0D0D0D] hover:bg-red-600 hover:text-white active:scale-90 transition-all duration-120"
-                          title="Gỡ khỏi hàng đợi"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+        {/* Bottom Half: Upcoming Queue */}
+        <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs font-semibold text-[var(--ink-muted)]">
+              Tiếp theo ({queue.length > 1 ? queue.length - 1 : 0})
+            </span>
+            {queue.length > 1 && (
+              <button
+                onClick={clearQueue}
+                className="text-[11px] font-medium text-[#FF6B4A] hover:underline flex items-center gap-1 cursor-pointer"
+                title="Xóa danh sách chờ"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Dọn sạch</span>
+              </button>
             )}
           </div>
 
-        </div>
+          {queue.length <= 1 ? (
+            <div className="p-6 text-center rounded-lg border border-dashed border-[var(--border-hairline)]">
+              <Music className="w-6 h-6 text-[var(--ink-subtle)] mx-auto mb-2" />
+              <p className="text-xs text-[var(--ink-muted)]">
+                Hàng đợi đang trống.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {queue.map((song, idx) => {
+                if (idx === currentIndex) return null;
+                return (
+                  <div
+                    key={`${song.id}-${idx}`}
+                    onClick={() => playSong(song)}
+                    className="group p-2 rounded-md hover:bg-[var(--canvas-hover)] flex items-center gap-3 cursor-pointer transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 relative bg-[var(--canvas-subtle)]">
+                      <img
+                        src={song.coverUrl}
+                        alt={song.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                      </div>
+                    </div>
 
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-xs text-[var(--ink)] truncate group-hover:text-[#FF6B4A] transition-colors">
+                        {song.title}
+                      </p>
+                      <p className="text-[11px] text-[var(--ink-subtle)] truncate mt-0.5">
+                        {song.artist}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] font-mono text-[var(--ink-subtle)] tabular-nums">
+                        {formatTime(song.duration)}
+                      </span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeFromQueue(idx);
+                        }}
+                        className="p-1 rounded opacity-0 group-hover:opacity-100 text-[var(--ink-muted)] hover:text-rose-400 transition-all cursor-pointer"
+                        title="Gỡ khỏi hàng đợi"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </aside>
     </>
   );
