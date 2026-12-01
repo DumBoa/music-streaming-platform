@@ -1,292 +1,200 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Mail, RotateCw } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { SonoraLogo } from '../../components/common/SonoraLogo';
 import { useAuthStore } from '../../store/useAuthStore';
+import { authApi } from '../../api/authApi';
+import { getErrorMessage } from '../../api/axiosClient';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuthStore();
 
-  const [step, setStep] = useState<'form' | 'otp'>('form');
-
-  // Form Fields
-  const [displayName, setDisplayName] = useState('');
+  const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedGenres, setSelectedGenres] = useState<string[]>(['Jazz & Vinyl', 'Indie Folk']);
-
-  // OTP Fields
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [resendCountdown] = useState(60);
   const [isLoading, setIsLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; message: string } | null>(null);
 
-  const genreOptions = [
-    'Jazz & Vinyl',
-    'Indie Folk',
-    'Ambient Drone',
-    'Acoustic Warmth',
-    'City Pop',
-    'Modern Classical'
-  ];
-
-  const toggleGenre = (genre: string) => {
-    setSelectedGenres((prev) =>
-      prev.includes(genre) ? prev.filter((g) => g !== genre) : [...prev, genre]
-    );
-  };
-
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!displayName || !username || !email || !password) {
-      setFeedback({ type: 'error', message: 'Vui lòng điền đầy đủ các trường thông tin bắt buộc.' });
+    if (!username.trim() || !email.trim() || !password) {
+      setFeedback({ type: 'error', message: 'Vui lòng điền đầy đủ Tên đăng nhập, Email và Mật khẩu.' });
+      return;
+    }
+    if (password.length < 6) {
+      setFeedback({ type: 'error', message: 'Mật khẩu phải có ít nhất 6 ký tự.' });
       return;
     }
 
     setIsLoading(true);
     setFeedback(null);
 
-    // Simulate sending OTP to email
-    setTimeout(() => {
-      setIsLoading(false);
-      setStep('otp');
-      setFeedback({
-        type: 'success',
-        message: `Mã kích hoạt 6 số đã được gửi tới hòm thư ${email}. Hãy kiểm tra hộp thư của bạn.`
-      });
-    }, 600);
-  };
-
-  const handleOtpChange = (index: number, val: string) => {
-    if (val.length > 1) val = val.slice(-1);
-    const newOtp = [...otp];
-    newOtp[index] = val;
-    setOtp(newOtp);
-
-    // Auto focus next input
-    if (val && index < 5) {
-      const nextInput = document.getElementById(`otp-${index + 1}`);
-      nextInput?.focus();
-    }
-  };
-
-  const handleOtpSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const enteredCode = otp.join('');
-    if (enteredCode.length < 6) {
-      setFeedback({ type: 'error', message: 'Vui lòng nhập đầy đủ 6 chữ số mã OTP xác thực.' });
-      return;
-    }
-
-    setIsLoading(true);
-    setFeedback(null);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      const newUser = {
-        id: Date.now(),
-        username: username.toLowerCase().trim(),
+    try {
+      const res = await authApi.register({
+        fullName: fullName.trim() || username.trim(),
+        username: username.trim(),
         email: email.trim(),
-        role: 'USER'
-      };
-      login('snr_new_user_active_token', newUser);
+        password,
+      });
+
+      login(res.token, {
+        id: res.id,
+        username: res.username,
+        email: res.email,
+        role: res.role,
+        fullName: res.fullName,
+        avatarUrl: res.avatarUrl,
+        stageName: res.stageName,
+        subscriptionTier: res.subscriptionTier,
+      });
+
       setFeedback({
         type: 'success',
-        message: 'Kích hoạt tài khoản thành công! Đang đưa bạn vào thư viện âm nhạc...'
+        message: 'Đăng ký thành công! Đang đưa bạn vào hệ thống...',
       });
-      setTimeout(() => navigate('/'), 1000);
-    }, 800);
+      setTimeout(() => navigate('/', { replace: true }), 400);
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: getErrorMessage(err, 'Không thể tạo tài khoản. Vui lòng kiểm tra lại thông tin.'),
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="w-full max-w-md mx-auto flex flex-col items-center select-none">
-      {/* ─── 1. Brand Logo: SONORA ────────────────────────────────────────── */}
-      <div className="text-center">
-        <h2 className="font-display font-black tracking-tight text-3xl sm:text-4xl text-[#0D0D0D] uppercase">
-          SONORA
-        </h2>
-        <span className="neo-badge bg-[#FF3700] text-[#0D0D0D] border-[#0D0D0D] text-[9.5px] mt-1 inline-block">
-          SWISS SOUND SYSTEM & ARCHIVES
-        </span>
-      </div>
-
-      {/* ─── 2. Title & Subtitle ───────────────────────────────────────────── */}
-      <div className="text-center mt-6 mb-6">
-        <h1 className="font-display font-black text-2xl sm:text-3xl text-[#0D0D0D] uppercase tracking-tight">
-          {step === 'form' ? 'Khởi tạo tài khoản' : 'Xác thực tài khoản'}
+    <div className="w-full flex flex-col items-center select-none">
+      {/* Brand Mark (Solid Flat Color, Light Rounding) */}
+      <div className="flex flex-col items-center text-center">
+        <div className="w-11 h-11 rounded-lg bg-[#FF5733] flex items-center justify-center shadow-md shadow-[#FF5733]/20 mb-3.5">
+          <SonoraLogo className="w-6 h-6 text-white" />
+        </div>
+        <h1 className="font-display font-bold text-2xl sm:text-[26px] text-[var(--ink)] tracking-tight">
+          Tạo tài khoản Sonora
         </h1>
-        <p className="font-mono text-xs text-[#525049] mt-1">
-          {step === 'form'
-            ? 'Tham gia Sonora để lưu trữ và thưởng thức âm thanh nguyên bản.'
-            : `Nhập mã xác thực 6 số gửi về hộp thư ${email}`}
+        <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-1.5 leading-relaxed max-w-xs">
+          Khám phá kho nhạc đa thể loại, tạo playlist riêng và theo dõi nghệ sĩ yêu thích.
         </p>
       </div>
 
-      {/* Feedback Message */}
+      {/* Feedback Banner */}
       {feedback && (
         <div
-          className={`w-full mb-4 p-3 font-mono text-xs font-bold border-2 text-center transition-all ${
+          className={`w-full mt-5 px-4 py-3 rounded-md text-xs font-medium border text-center transition-all ${
             feedback.type === 'error'
-              ? 'bg-red-50 border-red-600 text-red-800'
-              : 'bg-emerald-50 border-emerald-600 text-emerald-800'
+              ? 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
           }`}
         >
           {feedback.message}
         </div>
       )}
 
-      {/* ─── STEP 1: Form ─────────────────────────────────────────────────── */}
-      {step === 'form' ? (
-        <form onSubmit={handleFormSubmit} className="w-full space-y-3.5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-2.5">
+      {/* Registration Form */}
+      <form onSubmit={handleSubmit} className="w-full mt-6 space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <label htmlFor="reg-fullname" className="block text-xs font-medium text-[var(--ink-muted)]">
+              Tên hiển thị
+            </label>
+            <div className="relative flex items-center rounded-md border border-[var(--border-ink)] bg-[var(--canvas-surface)] focus-within:border-[#FF5733] focus-within:ring-2 focus-within:ring-[#FF5733]/20 transition-all px-3.5 py-2.5">
+              <User className="w-4 h-4 text-[var(--ink-subtle)] shrink-0 mr-2" />
               <input
+                id="reg-fullname"
                 type="text"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Tên hiển thị"
-                className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none"
-                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="VD: Minh Anh"
+                className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
               />
             </div>
+          </div>
 
-            <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-2.5">
+          <div className="space-y-1.5">
+            <label htmlFor="reg-username" className="block text-xs font-medium text-[var(--ink-muted)]">
+              Tên đăng nhập *
+            </label>
+            <div className="relative flex items-center rounded-md border border-[var(--border-ink)] bg-[var(--canvas-surface)] focus-within:border-[#FF5733] focus-within:ring-2 focus-within:ring-[#FF5733]/20 transition-all px-3.5 py-2.5">
               <input
+                id="reg-username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Tên đăng nhập"
-                className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none"
+                placeholder="username"
+                className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
+                autoComplete="username"
                 required
               />
             </div>
           </div>
+        </div>
 
-          <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-3">
+        <div className="space-y-1.5">
+          <label htmlFor="reg-email" className="block text-xs font-medium text-[var(--ink-muted)]">
+            Địa chỉ Email *
+          </label>
+          <div className="relative flex items-center rounded-md border border-[var(--border-ink)] bg-[var(--canvas-surface)] focus-within:border-[#FF5733] focus-within:ring-2 focus-within:ring-[#FF5733]/20 transition-all px-3.5 py-2.5 sm:py-3">
+            <Mail className="w-4 h-4 text-[var(--ink-subtle)] shrink-0 mr-2.5" />
             <input
+              id="reg-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Địa chỉ Email"
-              className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none"
+              placeholder="name@example.com"
+              className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none"
+              autoComplete="email"
               required
             />
           </div>
+        </div>
 
-          <div className="relative flex items-center border-2 border-[#0D0D0D] bg-white shadow-[2px_2px_0px_#0D0D0D] focus-within:shadow-[3px_3px_0px_#FF3700] transition-all px-3.5 py-3">
+        <div className="space-y-1.5">
+          <label htmlFor="reg-password" className="block text-xs font-medium text-[var(--ink-muted)]">
+            Mật khẩu *
+          </label>
+          <div className="relative flex items-center rounded-md border border-[var(--border-ink)] bg-[var(--canvas-surface)] focus-within:border-[#FF5733] focus-within:ring-2 focus-within:ring-[#FF5733]/20 transition-all px-3.5 py-2.5 sm:py-3">
+            <Lock className="w-4 h-4 text-[var(--ink-subtle)] shrink-0 mr-2.5" />
             <input
+              id="reg-password"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mật khẩu bảo mật"
-              className="w-full bg-transparent text-xs sm:text-sm font-mono text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none pr-3"
+              placeholder="Tối thiểu 6 ký tự"
+              className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none pr-2"
+              autoComplete="new-password"
               required
+              minLength={6}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="text-[#0D0D0D] hover:text-[#FF3700] transition-colors p-0.5 cursor-pointer"
+              className="text-[var(--ink-subtle)] hover:text-[#FF6B4A] transition-colors p-0.5 cursor-pointer"
+              title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
             >
-              {showPassword ? <Eye className="w-4 h-4 stroke-[2.2]" /> : <EyeOff className="w-4 h-4 stroke-[2.2]" />}
+              {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
             </button>
           </div>
+        </div>
 
-          {/* Favorite genres selector */}
-          <div className="space-y-1.5 pt-1">
-            <label className="text-[11px] font-mono text-[#525049] uppercase font-bold block">
-              DÒNG NHẠC BẠN QUAN TÂM:
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {genreOptions.map((g) => {
-                const isSelected = selectedGenres.includes(g);
-                return (
-                  <button
-                    type="button"
-                    key={g}
-                    onClick={() => toggleGenre(g)}
-                    className={`px-3 py-1 text-xs font-mono font-bold transition-all border border-[#0D0D0D] cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[1px_1px_0px_#FF3700]'
-                        : 'bg-white text-[#0D0D0D] hover:bg-[#F4F3EE]'
-                    }`}
-                  >
-                    {isSelected ? `✓ ${g}` : g}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="neo-btn w-full py-3.5 px-6 text-xs sm:text-sm uppercase font-mono tracking-widest disabled:opacity-60 cursor-pointer mt-4"
-          >
-            {isLoading ? 'ĐANG XỬ LÝ...' : 'TIẾP TỤC XÁC THỰC EMAIL'}
-          </button>
-        </form>
-      ) : (
-        /* ─── STEP 2: OTP Verification ─────────────────────────────────────── */
-        <form onSubmit={handleOtpSubmit} className="w-full space-y-6">
-          <div className="p-6 bg-white border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] space-y-4 text-center">
-            <div className="w-12 h-12 bg-[#FF3700] border-2 border-[#0D0D0D] text-[#0D0D0D] mx-auto flex items-center justify-center font-bold">
-              <Mail className="w-6 h-6 stroke-[2.5]" />
-            </div>
-
-            <div>
-              <p className="text-xs font-mono font-bold text-[#525049] uppercase tracking-wider">
-                MÃ OTP KÍCH HOẠT (MÃ TEST: 123456)
-              </p>
-              <div className="flex justify-center gap-2 sm:gap-3 mt-3">
-                {otp.map((digit, idx) => (
-                  <input
-                    key={idx}
-                    id={`otp-${idx}`}
-                    type="text"
-                    maxLength={1}
-                    value={digit}
-                    onChange={(e) => handleOtpChange(idx, e.target.value)}
-                    className="w-10 sm:w-12 h-12 sm:h-14 text-center font-mono text-xl font-bold bg-[#F4F3EE] border-2 border-[#0D0D0D] focus:border-[#FF3700] text-[#0D0D0D] focus:outline-none transition-all shadow-[2px_2px_0px_#0D0D0D]"
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-2 text-xs font-mono text-[#525049]">
-              <RotateCw className="w-3.5 h-3.5" />
-              <span>Gửi lại mã sau: <strong className="text-[#0D0D0D]">{resendCountdown}s</strong></span>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="neo-btn w-full py-3.5 px-6 text-xs sm:text-sm uppercase font-mono tracking-widest disabled:opacity-60 cursor-pointer"
-            >
-              {isLoading ? 'ĐANG KÍCH HOẠT...' : 'KÍCH HOẠT TÀI KHOẢN'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setStep('form')}
-              className="w-full py-2 text-xs font-mono text-[#525049] hover:text-[#0D0D0D] underline font-bold transition-colors cursor-pointer"
-            >
-              ← Thay đổi địa chỉ email hoặc thông tin
-            </button>
-          </div>
-        </form>
-      )}
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="streaming-btn w-full py-3 px-6 text-sm disabled:opacity-60 cursor-pointer mt-2"
+        >
+          {isLoading ? 'Đang tạo tài khoản...' : 'Đăng ký ngay'}
+        </button>
+      </form>
 
       {/* Switch to Login */}
-      <div className="text-center pt-6 mt-6 border-t-2 border-[#0D0D0D] w-full text-xs font-mono">
-        <span className="text-[#525049]">Đã có tài khoản? </span>
+      <div className="text-center pt-5 mt-6 border-t border-[var(--border-hairline)] w-full text-xs">
+        <span className="text-[var(--ink-muted)]">Đã có tài khoản? </span>
         <NavLink
           to="/login"
-          className="font-bold text-[#0D0D0D] hover:text-[#FF3700] underline"
+          className="font-semibold text-[#FF6B4A] hover:text-[#FF8566] transition-colors"
         >
           Đăng nhập ngay →
         </NavLink>
