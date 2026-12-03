@@ -1,76 +1,173 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
   X,
   Play,
   Heart,
   ListPlus,
-  Music,
-  Coffee,
-  Moon,
-  Brain,
-  Disc,
-  Check
+  Check,
+  RotateCcw,
+  Disc3,
+  Plus,
 } from 'lucide-react';
+import { type Song } from '../../data/mockMusicData';
 import {
-  MOCK_SONGS,
-  MOCK_ALBUMS,
-  MOCK_ARTISTS,
-  MOCK_GENRES,
-  MOCK_MOODS,
-  type Song
-} from '../../data/mockMusicData';
+  musicApi,
+  type ApiAlbum,
+  type ApiArtist,
+  type ApiCategory,
+  type ApiTrack,
+} from '../../api/musicApi';
 import { usePlayerStore } from '../../store/usePlayerStore';
+import { formatTime, toSong } from '../../utils/musicMapper';
+import { Pagination, usePagination } from '../../components/common/Pagination';
 
-const formatTime = (seconds: number): string => {
-  if (isNaN(seconds) || seconds < 0) return '0:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-};
-
-type FilterTab = 'all' | 'songs' | 'albums' | 'artists';
+type FilterTab = 'all' | 'vpop' | 'jamendo' | 'db' | 'albums' | 'artists';
 
 export const SearchPage: React.FC = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(searchParams.get('q') || '');
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
-  const [selectedMood, setSelectedMood] = useState<string | null>(null);
+  const [selectedGenreId, setSelectedGenreId] = useState<number | null>(null);
+  const [selectedMoodId, setSelectedMoodId] = useState<number | null>(null);
+  const [onlyInstrumental, setOnlyInstrumental] = useState(false);
+  const [page, setPage] = useState(0);
+
+  const [dbTracks, setDbTracks] = useState<ApiTrack[]>([]);
+  const [liveVnTracks, setLiveVnTracks] = useState<ApiTrack[]>([]);
+  const [liveJamendoTracks, setLiveJamendoTracks] = useState<ApiTrack[]>([]);
+  const [albums, setAlbums] = useState<ApiAlbum[]>([]);
+  const [artists, setArtists] = useState<ApiArtist[]>([]);
+  const [categories, setCategories] = useState<ApiCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [addedFeedbackId, setAddedFeedbackId] = useState<number | null>(null);
 
-  const {
-    playSong,
-    addToQueue,
-    likedSongIds,
-    toggleLikeSong
-  } = usePlayerStore();
+  const { currentSong, isPlaying, playSong, addToQueue, likedSongIds, toggleLikeTrack } = usePlayerStore();
 
   useEffect(() => {
-    const q = searchParams.get('q');
-    if (q !== null && q !== query) {
-      setQuery(q);
-    }
+    const q = searchParams.get('q') || '';
+    setQuery(q);
   }, [searchParams]);
 
-  const handleQueryChange = (val: string) => {
-    setQuery(val);
-    setSelectedGenre(null);
-    setSelectedMood(null);
-    if (val.trim()) {
-      setSearchParams({ q: val.trim() });
-    } else {
-      setSearchParams({});
+  useEffect(() => {
+    setPage(0);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      setLoading(true);
+      musicApi
+        .search(
+          {
+            q: query.trim() || undefined,
+            genreId: selectedGenreId || undefined,
+            moodId: selectedMoodId || undefined,
+            page: 0,
+          },
+          controller.signal
+        )
+        .then((res) => {
+          setDbTracks(res.tracks || []);
+          setLiveVnTracks(res.liveVnTracks || []);
+          setLiveJamendoTracks(res.liveJamendoTracks || []);
+          setAlbums(res.albums || []);
+          setArtists(res.artists || []);
+          setCategories(res.categories || []);
+        })
+        .catch((err) => {
+          if (controller.signal.aborted || err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+            return;
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+          }
+        });
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, selectedGenreId, selectedMoodId]);
+
+  const handleLoadMore = async () => {
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const res = await musicApi.search({
+        q: query.trim() || undefined,
+        genreId: selectedGenreId || undefined,
+        moodId: selectedMoodId || undefined,
+        page: nextPage,
+      });
+      setLiveVnTracks((prev) => [...prev, ...(res.liveVnTracks || [])]);
+      setLiveJamendoTracks((prev) => [...prev, ...(res.liveJamendoTracks || [])]);
+      setPage(nextPage);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
-  const handleClear = () => {
+  const genres = useMemo(() => categories.filter((c) => c.type === 'GENRE'), [categories]);
+  const moods = useMemo(() => categories.filter((c) => c.type === 'MOOD'), [categories]);
+
+  const allMergedTracks = useMemo(() => {
+    const seen = new Set<string>();
+    const out: ApiTrack[] = [];
+    for (const t of [...dbTracks, ...liveVnTracks, ...liveJamendoTracks]) {
+      const key = t.catalogCode || `ID-${t.id}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(t);
+      }
+    }
+    return out;
+  }, [dbTracks, liveVnTracks, liveJamendoTracks]);
+
+  const displayedRawTracks = useMemo(() => {
+    let base: ApiTrack[] = allMergedTracks;
+    if (activeTab === 'vpop') base = liveVnTracks;
+    else if (activeTab === 'jamendo') base = liveJamendoTracks;
+    else if (activeTab === 'db') base = dbTracks;
+    return onlyInstrumental ? base.filter((t) => t.isInstrumental) : base;
+  }, [activeTab, allMergedTracks, liveVnTracks, liveJamendoTracks, dbTracks, onlyInstrumental]);
+
+  const displayedSongs = useMemo(() => displayedRawTracks.map(toSong), [displayedRawTracks]);
+  const tracksPager = usePagination(
+    displayedRawTracks,
+    12,
+    `${query}|${activeTab}|${selectedGenreId}|${selectedMoodId}|${onlyInstrumental}`
+  );
+  const albumsPager = usePagination(albums, 8, `${query}|${activeTab}`);
+  const artistsPager = usePagination(artists, 8, `${query}|${activeTab}`);
+
+  const handleOpenTrackDetail = async (t: ApiTrack, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (t.id > 0) {
+      navigate(`/track/${t.id}`);
+      return;
+    }
+    try {
+      const saved = await musicApi.ensureTrack(t);
+      navigate(`/track/${saved.id}`);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleQueryChange = (val: string) => {
+    setQuery(val);
+    if (val.trim()) setSearchParams({ q: val.trim() });
+    else setSearchParams({});
+  };
+
+  const handleReset = () => {
     setQuery('');
-    setSelectedGenre(null);
-    setSelectedMood(null);
+    setSelectedGenreId(null);
+    setSelectedMoodId(null);
+    setOnlyInstrumental(false);
     setSearchParams({});
   };
 
@@ -78,516 +175,365 @@ export const SearchPage: React.FC = () => {
     e.stopPropagation();
     addToQueue(song);
     setAddedFeedbackId(song.id);
-    setTimeout(() => setAddedFeedbackId(null), 1800);
-  };
-
-  // Filter logic
-  const filteredResults = useMemo(() => {
-    const q = query.toLowerCase().trim();
-
-    let songs = MOCK_SONGS;
-    let albums = MOCK_ALBUMS;
-    let artists = MOCK_ARTISTS;
-
-    if (selectedGenre) {
-      songs = songs.filter((s) => s.genre.toLowerCase().includes(selectedGenre.toLowerCase()));
-      albums = albums.filter((a) => a.genre.toLowerCase().includes(selectedGenre.toLowerCase()));
-    }
-
-    if (selectedMood) {
-      songs = songs.filter((s) => s.mood.toLowerCase().includes(selectedMood.toLowerCase()));
-    }
-
-    if (q) {
-      songs = songs.filter(
-        (s) =>
-          s.title.toLowerCase().includes(q) ||
-          s.artist.toLowerCase().includes(q) ||
-          s.album.toLowerCase().includes(q) ||
-          s.genre.toLowerCase().includes(q)
-      );
-
-      albums = albums.filter(
-        (a) =>
-          a.title.toLowerCase().includes(q) ||
-          a.artist.toLowerCase().includes(q) ||
-          a.genre.toLowerCase().includes(q)
-      );
-
-      artists = artists.filter(
-        (ar) =>
-          ar.name.toLowerCase().includes(q) ||
-          ar.genres.some((g) => g.toLowerCase().includes(q))
-      );
-    }
-
-    return { songs, albums, artists };
-  }, [query, selectedGenre, selectedMood]);
-
-  const isBrowsingMode = !query && !selectedGenre && !selectedMood;
-
-  const renderMoodIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Moon':
-        return <Moon className="w-5 h-5 stroke-[2.2]" />;
-      case 'Brain':
-        return <Brain className="w-5 h-5 stroke-[2.2]" />;
-      case 'Coffee':
-        return <Coffee className="w-5 h-5 stroke-[2.2]" />;
-      default:
-        return <Disc className="w-5 h-5 stroke-[2.2]" />;
-    }
+    setTimeout(() => setAddedFeedbackId(null), 1600);
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-8 space-y-8 select-none">
-      
-      {/* ─── Search Input Bar & Real-time Filter Tabs ────────────────────────── */}
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-7 select-none">
+      {/* Header & Search Box */}
       <div className="space-y-4">
-        <div>
-          <span className="neo-badge bg-[#0D0D0D] text-[#F4F3EE] mb-2 block w-fit">
-            TÌM KIẾM TRUY CẬP TRỰC TIẾP
-          </span>
-          <div className="relative max-w-3xl">
-            <Search className="w-5 h-5 text-[#0D0D0D] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none stroke-[2.5]" />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink)] tracking-tight">
+              Khám phá &amp; Tìm kiếm
+            </h1>
+            <p className="text-xs sm:text-sm text-[var(--ink-muted)] mt-0.5">
+              Tra cứu bài hát, nghệ sĩ, album theo thể loại và tâm trạng
+            </p>
+          </div>
+          {(query || selectedGenreId || selectedMoodId || onlyInstrumental) && (
+            <button
+              onClick={handleReset}
+              className="streaming-btn-secondary px-3.5 py-2 text-xs self-start cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Đặt lại bộ lọc</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div className="relative flex items-center flex-1 max-w-2xl">
+            <Search className="w-4 h-4 text-[var(--ink-subtle)] absolute left-3.5 pointer-events-none" />
             <input
+              id="archive-hero-search-input"
               type="text"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder="Nhập tên bài hát, album, nghệ sĩ hoặc mã catalog..."
-              className="w-full bg-white border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] focus:shadow-[4px_4px_0px_#FF3700] pl-12 pr-12 py-3.5 text-sm sm:text-base font-mono font-medium text-[#0D0D0D] placeholder:text-[#828075] focus:outline-none transition-all"
-              autoFocus
+              placeholder="Nhập tên bài hát, ca sĩ (VD: Sơn Tùng, Hoàng Dũng, Vũ...) hoặc thể loại..."
+              className="w-full rounded-md bg-[var(--canvas-card)] border border-[var(--border-ink)] focus:border-[#FF5733] focus:ring-2 focus:ring-[#FF5733]/20 pl-10 pr-10 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:outline-none transition-all"
             />
             {query && (
               <button
-                onClick={handleClear}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 border border-[#0D0D0D] bg-[#F4F3EE] hover:bg-[#FF3700] text-[#0D0D0D] active:scale-90 transition-all duration-120"
-                title="Xóa tìm kiếm"
+                onClick={() => handleQueryChange('')}
+                className="absolute right-3 p-1 rounded hover:bg-[var(--canvas-hover)] text-[var(--ink-muted)] cursor-pointer"
               >
-                <X className="w-4 h-4 stroke-[2.5]" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
+
+          <div className="flex flex-wrap gap-1.5 text-xs">
+            {['Sơn Tùng M-TP', 'Hoàng Dũng', 'Đen Vâu', 'Vũ.', 'Lo-Fi'].map((suggestion) => (
+              <button
+                key={suggestion}
+                onClick={() => handleQueryChange(suggestion)}
+                className="px-2.5 py-1.5 rounded-md bg-[var(--canvas-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[#FF6B4A] hover:border-[#FF5733]/40 transition-colors cursor-pointer"
+              >
+                #{suggestion}
+              </button>
+            ))}
+          </div>
         </div>
-
-        {/* Selected Filter Badges */}
-        {(selectedGenre || selectedMood) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs animate-reveal">
-            <span className="font-bold text-[#525049]">ĐANG LỌC:</span>
-            {selectedGenre && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#0D0D0D] text-[#F4F3EE] border border-[#0D0D0D] shadow-[1px_1px_0px_#FF3700]">
-                <span>THỂ LOẠI: {selectedGenre}</span>
-                <button onClick={() => setSelectedGenre(null)} className="hover:text-[#FF3700] active:scale-90 transition-transform">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </span>
-            )}
-            {selectedMood && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FF3700] text-[#0D0D0D] border border-[#0D0D0D] font-bold shadow-[1px_1px_0px_#0D0D0D]">
-                <span>TÂM TRẠNG: {selectedMood}</span>
-                <button onClick={() => setSelectedMood(null)} className="hover:text-white active:scale-90 transition-transform">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </span>
-            )}
-            <button
-              onClick={handleClear}
-              className="underline text-[#0D0D0D] hover:text-[#FF3700] ml-2 font-bold active:translate-x-0.5 transition-all"
-            >
-              [ Xóa toàn bộ ]
-            </button>
-          </div>
-        )}
-
-        {/* Filter Tabs when search query is active */}
-        {!isBrowsingMode && (
-          <div className="flex flex-wrap items-center gap-2 border-b-2 border-[#0D0D0D] pb-3 text-xs font-mono font-bold animate-reveal">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`px-3 py-1.5 border-2 border-[#0D0D0D] transition-all duration-140 uppercase active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${
-                activeTab === 'all'
-                  ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[2px_2px_0px_#FF3700]'
-                  : 'bg-white text-[#0D0D0D] shadow-[1px_1px_0px_#0D0D0D] hover:bg-[#F4F3EE] hover:border-[#FF3700]'
-              }`}
-            >
-              TẤT CẢ ({filteredResults.songs.length + filteredResults.albums.length + filteredResults.artists.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('songs')}
-              className={`px-3 py-1.5 border-2 border-[#0D0D0D] transition-all duration-140 uppercase active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${
-                activeTab === 'songs'
-                  ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[2px_2px_0px_#FF3700]'
-                  : 'bg-white text-[#0D0D0D] shadow-[1px_1px_0px_#0D0D0D] hover:bg-[#F4F3EE] hover:border-[#FF3700]'
-              }`}
-            >
-              BÀI HÁT ({filteredResults.songs.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('albums')}
-              className={`px-3 py-1.5 border-2 border-[#0D0D0D] transition-all duration-140 uppercase active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${
-                activeTab === 'albums'
-                  ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[2px_2px_0px_#FF3700]'
-                  : 'bg-white text-[#0D0D0D] shadow-[1px_1px_0px_#0D0D0D] hover:bg-[#F4F3EE] hover:border-[#FF3700]'
-              }`}
-            >
-              ALBUM ({filteredResults.albums.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('artists')}
-              className={`px-3 py-1.5 border-2 border-[#0D0D0D] transition-all duration-140 uppercase active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${
-                activeTab === 'artists'
-                  ? 'bg-[#0D0D0D] text-[#F4F3EE] shadow-[2px_2px_0px_#FF3700]'
-                  : 'bg-white text-[#0D0D0D] shadow-[1px_1px_0px_#0D0D0D] hover:bg-[#F4F3EE] hover:border-[#FF3700]'
-              }`}
-            >
-              NGHỆ SĨ ({filteredResults.artists.length})
-            </button>
-          </div>
-        )}
       </div>
 
-      {/* ─── MODE A: Search Results View ────────────────────────────────────── */}
-      {!isBrowsingMode ? (
-        <div className="space-y-10">
-          
-          {/* Top Result Card & Quick Matches */}
-          {activeTab === 'all' && filteredResults.songs.length > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              
-              {/* Best Match Spotlight */}
-              <div className="lg:col-span-4 space-y-2">
-                <span className="neo-badge bg-[#0D0D0D] text-[#F4F3EE]">
-                  KẾT QUẢ HÀNG ĐẦU
-                </span>
-                <div
-                  onClick={() => playSong(filteredResults.songs[0], filteredResults.songs)}
-                  className="neo-card p-6 border-2 border-[#0D0D0D] shadow-[4px_4px_0px_#0D0D0D] hover:shadow-[5px_5px_0px_#FF3700] transition-all cursor-pointer group space-y-4"
-                >
-                  <div className="w-20 h-20 border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] relative overflow-hidden bg-[#0D0D0D]">
-                    <img
-                      src={filteredResults.songs[0].coverUrl}
-                      alt={filteredResults.songs[0].title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Play className="w-6 h-6 text-[#FF3700] fill-current ml-0.5" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <h3 className="font-display font-black text-xl text-[#0D0D0D] group-hover:text-[#FF3700] transition-colors uppercase leading-snug">
-                      {filteredResults.songs[0].title}
-                    </h3>
-                    <p className="font-mono text-xs text-[#525049] mt-1">
-                      {filteredResults.songs[0].artist} • <span className="text-[#0D0D0D] font-bold">{filteredResults.songs[0].genre}</span>
-                    </p>
-                  </div>
-
-                  <span className="inline-block neo-badge bg-[#F4F3EE] text-[#0D0D0D]">
-                    MASTER • {formatTime(filteredResults.songs[0].duration)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Quick Songs List (4 tracks) */}
-              <div className="lg:col-span-8 space-y-2">
-                <span className="neo-badge bg-[#F4F3EE] text-[#0D0D0D]">
-                  BÀI HÁT LIÊN QUAN ({filteredResults.songs.length})
-                </span>
-                <div className="border-2 border-[#0D0D0D] bg-white divide-y-2 divide-[#0D0D0D]">
-                  {filteredResults.songs.slice(0, 4).map((song) => (
-                    <div
-                      key={song.id}
-                      onClick={() => playSong(song, filteredResults.songs)}
-                      className="neo-track-row p-3 hover:bg-[#FAF8F2] flex items-center justify-between gap-3 cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 border border-[#0D0D0D] flex-shrink-0 relative overflow-hidden bg-[#0D0D0D]">
-                          <img
-                            src={song.coverUrl}
-                            alt={song.title}
-                            className="w-full h-full object-cover neo-img-zoom"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-display font-bold text-xs sm:text-sm text-[#0D0D0D] truncate group-hover:text-[#FF3700] transition-colors duration-140">
-                            {song.title}
-                          </p>
-                          <p className="font-mono text-[11px] text-[#525049] truncate">
-                            {song.artist}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleLikeSong(song.id);
-                          }}
-                          className={`p-1.5 border border-[#0D0D0D] transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 shadow-[1px_1px_0px_#0D0D0D] ${
-                            likedSongIds.includes(song.id) ? 'bg-[#FF3700] text-[#0D0D0D]' : 'bg-white text-[#0D0D0D] hover:bg-[#F4F3EE]'
-                          }`}
-                        >
-                          <Heart className={`w-3.5 h-3.5 ${likedSongIds.includes(song.id) ? 'fill-current' : ''}`} />
-                        </button>
-                        <span className="font-mono text-xs font-bold text-[#0D0D0D]">
-                          {formatTime(song.duration)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-          )}
-
-          {/* Full Songs Table */}
-          {(activeTab === 'songs' || (activeTab === 'all' && filteredResults.songs.length > 4)) && (
-            <div className="space-y-3 animate-reveal">
-              <h3 className="font-display font-black text-xl text-[#0D0D0D] uppercase tracking-tight">
-                Tất cả bản thu tìm thấy
-              </h3>
-              <div className="border-2 border-[#0D0D0D] bg-white divide-y-2 divide-[#0D0D0D]">
-                {filteredResults.songs.map((song, idx) => (
-                  <div
-                    key={song.id}
-                    onClick={() => playSong(song, filteredResults.songs)}
-                    className="neo-track-row p-3 sm:p-3.5 hover:bg-[#FAF8F2] flex items-center justify-between gap-4 cursor-pointer group"
+      {/* Genres & Moods */}
+      <div className="space-y-4">
+        {genres.length > 0 && (
+          <div className="space-y-2.5">
+            <h2 className="font-display font-bold text-base text-[var(--ink)]">Thể loại âm nhạc</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {genres.map((g) => {
+                const active = selectedGenreId === g.id;
+                const accent = g.accentColor || '#FF5733';
+                return (
+                  <button
+                    key={g.id}
+                    onClick={() => setSelectedGenreId(active ? null : g.id)}
+                    className={`p-3.5 rounded-lg border text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#FF5733] bg-[#FF5733]/12'
+                        : 'border-[var(--border-hairline)] bg-[var(--canvas-card)] hover:bg-[var(--canvas-hover)]'
+                    }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xs font-bold text-[#525049] w-6 text-center">
-                        {idx + 1}
-                      </span>
-                      <div className="w-10 h-10 border border-[#0D0D0D] flex-shrink-0 overflow-hidden bg-[#0D0D0D]">
-                        <img
-                          src={song.coverUrl}
-                          alt={song.title}
-                          className="w-full h-full object-cover neo-img-zoom"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-display font-bold text-xs sm:text-sm text-[#0D0D0D] truncate group-hover:text-[#FF3700] transition-colors duration-140">
-                          {song.title}
-                        </p>
-                        <p className="font-mono text-xs text-[#525049] truncate">
-                          {song.artist} • <span className="font-bold text-[#0D0D0D]">{song.album}</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <button
-                        onClick={(e) => handleAddQueue(song, e)}
-                        className="p-1.5 border border-[#0D0D0D] bg-white text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-white transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 shadow-[1px_1px_0px_#0D0D0D]"
-                        title="Thêm vào hàng đợi"
-                      >
-                        {addedFeedbackId === song.id ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-700 stroke-[3]" />
-                        ) : (
-                          <ListPlus className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleLikeSong(song.id);
-                        }}
-                        className={`p-1.5 border border-[#0D0D0D] transition-all duration-120 active:translate-x-0.5 active:translate-y-0.5 shadow-[1px_1px_0px_#0D0D0D] ${
-                          likedSongIds.includes(song.id) ? 'bg-[#FF3700] text-[#0D0D0D]' : 'bg-white text-[#0D0D0D] hover:bg-[#F4F3EE]'
-                        }`}
-                      >
-                        <Heart className={`w-3.5 h-3.5 ${likedSongIds.includes(song.id) ? 'fill-current' : ''}`} />
-                      </button>
-                      <span className="font-mono text-xs font-bold text-[#0D0D0D] w-12 text-right">
-                        {formatTime(song.duration)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Albums Results */}
-          {(activeTab === 'all' || activeTab === 'albums') && filteredResults.albums.length > 0 && (
-            <div className="space-y-4 animate-reveal">
-              <h3 className="font-display font-black text-xl text-[#0D0D0D] uppercase tracking-tight">
-                Album ({filteredResults.albums.length})
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {filteredResults.albums.map((album) => (
-                  <div
-                    key={album.id}
-                    className="neo-card p-3.5 border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] group cursor-pointer"
-                  >
-                    <div className="aspect-square border border-[#0D0D0D] overflow-hidden relative mb-3 bg-[#0D0D0D]">
-                      <img
-                        src={album.coverUrl}
-                        alt={album.title}
-                        className="w-full h-full object-cover neo-img-zoom"
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span
+                        className="w-2.5 h-2.5 rounded-sm inline-block"
+                        style={{ backgroundColor: accent }}
                       />
+                      <Disc3 className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
                     </div>
-                    <h4 className="font-display font-bold text-xs sm:text-sm text-[#0D0D0D] truncate group-hover:text-[#FF3700] transition-colors duration-140">
-                      {album.title}
-                    </h4>
-                    <p className="font-mono text-xs text-[#525049] truncate mt-0.5">
-                      {album.artist} • {album.releaseYear}
+                    <p className="font-display font-bold text-sm text-[var(--ink)]">
+                      {g.vietnameseName}
                     </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Artists Results */}
-          {(activeTab === 'all' || activeTab === 'artists') && filteredResults.artists.length > 0 && (
-            <div className="space-y-4 animate-reveal">
-              <h3 className="font-display font-black text-xl text-[#0D0D0D] uppercase tracking-tight">
-                Nghệ sĩ ({filteredResults.artists.length})
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {filteredResults.artists.map((artist) => (
-                  <div
-                    key={artist.id}
-                    className="neo-card p-4 border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] text-center group cursor-pointer"
-                  >
-                    <div className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-3 border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] group-hover:shadow-[3px_3px_0px_#FF3700] transition-all duration-140 bg-[#0D0D0D] overflow-hidden">
-                      <img
-                        src={artist.avatarUrl}
-                        alt={artist.name}
-                        className="w-full h-full object-cover neo-img-zoom"
-                      />
-                    </div>
-                    <h4 className="font-display font-bold text-sm text-[#0D0D0D] truncate group-hover:text-[#FF3700] transition-colors duration-140">
-                      {artist.name}
-                    </h4>
-                    <p className="font-mono text-[11px] text-[#525049] mt-0.5">
-                      {artist.monthlyListeners.toLocaleString()} monthly
+                    <p className="text-xs text-[var(--ink-muted)] mt-0.5 line-clamp-1">
+                      {g.description}
                     </p>
-                  </div>
-                ))}
-              </div>
+                  </button>
+                );
+              })}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Empty State */}
-          {filteredResults.songs.length === 0 &&
-            filteredResults.albums.length === 0 &&
-            filteredResults.artists.length === 0 && (
-              <div className="p-12 text-center bg-white border-2 border-dashed border-[#0D0D0D] space-y-3">
-                <Music className="w-10 h-10 text-[#828075] mx-auto stroke-[1.5]" />
-                <h3 className="font-display font-black text-xl text-[#0D0D0D] uppercase">
-                  Không tìm thấy kết quả phù hợp với "{query}"
-                </h3>
-                <p className="text-xs font-mono text-[#525049] max-w-md mx-auto">
-                  Hãy thử kiểm tra lại chính tả hoặc tìm theo thể loại đĩa than, phong cách acoustic hoặc tên album.
-                </p>
-                <button
-                  onClick={handleClear}
-                  className="neo-btn px-5 py-2 text-xs uppercase font-mono font-bold mt-2"
-                >
-                  Khám phá toàn bộ kho
-                </button>
-              </div>
-            )}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-[var(--ink-subtle)] mr-1">Tâm trạng:</span>
+          {moods.map((m) => {
+            const active = selectedMoodId === m.id;
+            return (
+              <button
+                key={m.id}
+                onClick={() => setSelectedMoodId(active ? null : m.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-[#FF5733] text-white'
+                    : 'bg-[var(--canvas-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {m.vietnameseName}
+              </button>
+            );
+          })}
 
+          <button
+            onClick={() => setOnlyInstrumental(!onlyInstrumental)}
+            className={`ml-auto px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+              onlyInstrumental
+                ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400'
+                : 'bg-[var(--canvas-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            {onlyInstrumental ? '✓ Chỉ nhạc không lời' : 'Nhạc không lời'}
+          </button>
+        </div>
+      </div>
+
+      {/* Result Filter Tabs */}
+      <div className="flex flex-wrap gap-2 text-xs font-semibold border-b border-[var(--border-hairline)] pb-3">
+        {[
+          { key: 'all', label: `Tất cả (${allMergedTracks.length})` },
+          { key: 'vpop', label: `Nhạc Việt (${liveVnTracks.length})` },
+          { key: 'jamendo', label: `Jamendo Full (${liveJamendoTracks.length})` },
+          { key: 'db', label: `Studio (${dbTracks.length})` },
+          { key: 'albums', label: `Album (${albums.length})` },
+          { key: 'artists', label: `Nghệ sĩ (${artists.length})` },
+        ].map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setActiveTab(t.key as FilterTab)}
+            className={`px-3.5 py-1.5 rounded-md cursor-pointer transition-colors ${
+              activeTab === t.key
+                ? 'bg-[#FF5733] text-white'
+                : 'bg-[var(--canvas-card)] border border-[var(--border-hairline)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Results */}
+      {loading ? (
+        <div className="p-12 text-center text-sm text-[var(--ink-muted)]">
+          Đang tìm kiếm trên hệ thống...
         </div>
       ) : (
-        /* ─── MODE B: Category Browsing (Genres & Moods) ────────────────────── */
-        <div className="space-y-12 animate-reveal">
-          
-          {/* Section 1: Thể loại (Genres) in Swiss Poster Cards */}
-          <section className="space-y-4">
-            <div className="border-b-2 border-[#0D0D0D] pb-3">
-              <h2 className="font-display font-black text-2xl sm:text-3xl text-[#0D0D0D] uppercase tracking-tight">
-                Duyệt theo Thể loại // Audio Genres
-              </h2>
-              <p className="font-mono text-xs text-[#525049]">
-                Khám phá kho lưu trữ âm thanh phân loại theo tinh thần và phối khí
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {MOCK_GENRES.map((genre) => (
-                <div
-                  key={genre.id}
-                  onClick={() => setSelectedGenre(genre.name)}
-                  className="neo-card p-5 border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] hover:shadow-[4px_4px_0px_#FF3700] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-140 cursor-pointer bg-white relative overflow-hidden flex flex-col justify-between min-h-[150px] group"
-                >
-                  {/* Subtle cover preview peaking out with border */}
-                  <div className="absolute -bottom-4 -right-4 w-28 h-28 border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] rotate-6 group-hover:rotate-0 group-hover:scale-105 transition-all duration-200 bg-[#0D0D0D] overflow-hidden">
-                    <img
-                      src={genre.coverUrl}
-                      alt={genre.name}
-                      className="w-full h-full object-cover neo-img-zoom"
-                    />
-                  </div>
-
-                  <div className="relative z-10 max-w-[70%] space-y-1">
-                    <span className="neo-badge bg-[#F4F3EE] text-[#0D0D0D] text-[9.5px]">
-                      {genre.trackCount.toLocaleString()} BẢN THU
-                    </span>
-                    <h3 className="font-display font-black text-xl text-[#0D0D0D] group-hover:text-[#FF3700] transition-colors duration-140 uppercase leading-tight pt-1">
-                      {genre.name}
-                    </h3>
-                    <p className="text-xs text-[#525049] line-clamp-2 leading-relaxed font-sans-ui">
-                      {genre.description}
-                    </p>
-                  </div>
-
-                  <div className="relative z-10 pt-3">
-                    <span className="text-xs font-mono font-bold text-[#0D0D0D] group-hover:text-[#FF3700] flex items-center gap-1 uppercase transition-colors duration-140">
-                      [ Xem danh mục track → ]
-                    </span>
-                  </div>
+        <div className="space-y-8">
+          {activeTab !== 'albums' && activeTab !== 'artists' && (
+            <section className="space-y-3.5">
+              <h3 className="font-display font-bold text-lg text-[var(--ink)]">
+                Bài hát ({displayedRawTracks.length})
+              </h3>
+              {displayedRawTracks.length === 0 ? (
+                <div className="p-8 rounded-lg border border-[var(--border-hairline)] bg-[var(--canvas-card)] text-center text-sm text-[var(--ink-muted)]">
+                  Không tìm thấy bài hát phù hợp.
                 </div>
-              ))}
-            </div>
-          </section>
+              ) : (
+                <>
+                  <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--canvas-card)] p-2 space-y-0.5">
+                    {tracksPager.pagedItems.map((rawTrack, pageIdx) => {
+                      const idx = (tracksPager.page - 1) * tracksPager.pageSize + pageIdx;
+                      const song = toSong(rawTrack);
+                      const isThisPlaying = isPlaying && currentSong?.id === song.id;
+                      const isLiked = likedSongIds.includes(song.id);
+                      const isAdded = addedFeedbackId === song.id;
+                      const isItunes = rawTrack.catalogCode?.startsWith('ITUNES-');
+                      const isJamendo = rawTrack.catalogCode?.startsWith('JAM-');
 
-          {/* Section 2: Tâm trạng & Bầu không khí (Moods & Ambience) */}
-          <section className="space-y-4">
-            <div className="border-b-2 border-[#0D0D0D] pb-3">
-              <h2 className="font-display font-black text-2xl sm:text-3xl text-[#0D0D0D] uppercase tracking-tight">
-                Duyệt theo Tâm trạng & Hoàn cảnh nghe // Moods
-              </h2>
-              <p className="font-mono text-xs text-[#525049]">
-                Âm nhạc đồng điệu cùng từng khoảnh khắc trong ngày
-              </p>
-            </div>
+                      return (
+                        <div
+                          key={`${rawTrack.catalogCode || rawTrack.id}-${idx}`}
+                          onClick={() => playSong(song, displayedSongs)}
+                          className={`p-2.5 rounded-md flex items-center justify-between gap-4 cursor-pointer group transition-colors ${
+                            currentSong?.id === song.id
+                              ? 'bg-[#FF5733]/12'
+                              : 'hover:bg-[var(--canvas-hover)]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                            <span className="font-mono text-xs text-[var(--ink-subtle)] w-6 text-center tabular-nums">
+                              {isThisPlaying ? '▶' : idx + 1}
+                            </span>
+                            <img src={song.coverUrl} alt={song.title} className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={(e) => handleOpenTrackDetail(rawTrack, e)}
+                                  className="font-display font-semibold text-sm text-[var(--ink)] group-hover:text-[#FF6B4A] block truncate text-left cursor-pointer transition-colors"
+                                >
+                                  {song.title}
+                                </button>
+                                {isItunes ? (
+                                  <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 text-[10px] font-medium">
+                                    30s
+                                  </span>
+                                ) : isJamendo ? (
+                                  <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-medium">
+                                    Full
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded bg-[#FF5733]/15 text-[#FF6B4A] text-[10px] font-medium">
+                                    Studio
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-[var(--ink-muted)] truncate mt-0.5">
+                                {song.artist} • {song.genre}
+                              </p>
+                            </div>
+                          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {MOCK_MOODS.map((mood) => (
-                <div
-                  key={mood.id}
-                  onClick={() => setSelectedMood(mood.name)}
-                  className="neo-card p-5 border-2 border-[#0D0D0D] shadow-[3px_3px_0px_#0D0D0D] hover:shadow-[4px_4px_0px_#FF3700] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all duration-140 cursor-pointer space-y-3 group bg-white"
-                >
-                  <div
-                    className="w-10 h-10 border-2 border-[#0D0D0D] shadow-[2px_2px_0px_#0D0D0D] flex items-center justify-center text-[#0D0D0D] group-hover:scale-105 transition-transform duration-140"
-                    style={{ backgroundColor: mood.accentColor }}
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void toggleLikeTrack(song);
+                              }}
+                              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                                isLiked
+                                  ? 'text-rose-500 bg-rose-500/15'
+                                  : 'text-[var(--ink-muted)] hover:text-rose-400 hover:bg-[var(--canvas-subtle)]'
+                              }`}
+                              title="Yêu thích"
+                            >
+                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                            </button>
+                            <button
+                              onClick={(e) => handleAddQueue(song, e)}
+                              className="p-1.5 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--canvas-subtle)] transition-colors cursor-pointer"
+                              title="Thêm vào hàng đợi"
+                            >
+                              {isAdded ? <Check className="w-4 h-4 text-emerald-400" /> : <ListPlus className="w-4 h-4" />}
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playSong(song, displayedSongs);
+                              }}
+                              className="p-2 rounded-md bg-[#FF5733] text-white hover:bg-[#E64522] transition-colors cursor-pointer"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                            </button>
+                            <span className="font-mono text-xs text-[var(--ink-subtle)] w-11 text-right tabular-nums">
+                              {formatTime(song.duration)}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <Pagination
+                    page={tracksPager.page}
+                    totalItems={tracksPager.totalItems}
+                    pageSize={tracksPager.pageSize}
+                    onPageChange={tracksPager.setPage}
+                  />
+
+                  {activeTab !== 'db' && (
+                    <div className="flex justify-center pt-2">
+                      <button
+                        disabled={loadingMore}
+                        onClick={handleLoadMore}
+                        className="streaming-btn px-5 py-2 text-xs cursor-pointer disabled:opacity-60"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>{loadingMore ? 'Đang tải thêm...' : 'Tải thêm bài hát'}</span>
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
+          {(activeTab === 'all' || activeTab === 'albums') && albums.length > 0 && (
+            <section className="space-y-3.5">
+              <h3 className="font-display font-bold text-lg text-[var(--ink)]">
+                Albums &amp; EP ({albums.length})
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {albumsPager.pagedItems.map((alb) => (
+                  <NavLink key={alb.id} to={`/album/${alb.id}`} className="glass-card p-3 group">
+                    <div className="aspect-square rounded-md overflow-hidden mb-2.5 bg-[var(--canvas-subtle)]">
+                      <img src={alb.coverUrl} alt={alb.title} className="w-full h-full object-cover neo-img-zoom" />
+                    </div>
+                    <p className="font-display font-semibold text-sm text-[var(--ink)] group-hover:text-[#FF6B4A] truncate transition-colors">
+                      {alb.title}
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)] truncate mt-0.5">
+                      {alb.artist} • {alb.trackCount} bài • {alb.releaseYear}
+                    </p>
+                  </NavLink>
+                ))}
+              </div>
+              <Pagination
+                page={albumsPager.page}
+                totalItems={albumsPager.totalItems}
+                pageSize={albumsPager.pageSize}
+                onPageChange={albumsPager.setPage}
+              />
+            </section>
+          )}
+
+          {(activeTab === 'all' || activeTab === 'artists') && artists.length > 0 && (
+            <section className="space-y-3.5">
+              <h3 className="font-display font-bold text-lg text-[var(--ink)]">
+                Nghệ sĩ ({artists.length})
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {artistsPager.pagedItems.map((art) => (
+                  <NavLink
+                    key={art.id}
+                    to={`/artist/${art.id}`}
+                    className="glass-card p-4 text-center space-y-2.5 group"
                   >
-                    {renderMoodIcon(mood.iconName)}
-                  </div>
-
-                  <div>
-                    <h3 className="font-display font-black text-base text-[#0D0D0D] group-hover:text-[#FF3700] transition-colors duration-140 uppercase">
-                      {mood.name}
-                    </h3>
-                    <p className="text-xs text-[#525049] mt-1 leading-relaxed font-sans-ui">
-                      {mood.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
+                    <img
+                      src={art.avatarUrl || 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?q=80&w=300&auto=format&fit=crop'}
+                      alt={art.name}
+                      className="w-20 h-20 mx-auto rounded-full object-cover shadow-md group-hover:scale-105 transition-transform"
+                    />
+                    <div>
+                      <p className="font-display font-semibold text-sm text-[var(--ink)] group-hover:text-[#FF6B4A] truncate transition-colors">
+                        {art.name}
+                      </p>
+                      <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                        {art.followers.toLocaleString()} theo dõi
+                      </p>
+                    </div>
+                  </NavLink>
+                ))}
+              </div>
+              <Pagination
+                page={artistsPager.page}
+                totalItems={artistsPager.totalItems}
+                pageSize={artistsPager.pageSize}
+                onPageChange={artistsPager.setPage}
+              />
+            </section>
+          )}
         </div>
       )}
-
     </div>
   );
 };
